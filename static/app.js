@@ -1,119 +1,46 @@
-// ---------------- PRIVACY SCORE ----------------
+const ctx = document.getElementById('healthChart');
 
-let privacyScore = 72;
+if (ctx) {
 
-function increasePrivacyScore() {
+    new Chart(ctx, {
 
-    privacyScore = 92;
+        type: 'line',
 
-    const scoreElement = document.getElementById("privacy-score");
+        data: {
 
-    if (scoreElement) {
+            labels: [
+                'Mon',
+                'Tue',
+                'Wed',
+                'Thu',
+                'Fri',
+                'Sat',
+                'Sun'
+            ],
 
-        scoreElement.innerHTML = privacyScore + "%";
-    }
-}
+            datasets: [{
 
-// ---------------- THREAT ALERTS ----------------
+                label: 'Heart Rate',
 
-function showThreatAlert(threatName) {
-
-    alert(
-        "Privacy Threat Detected: " + threatName
-    );
-}
-
-// ---------------- GDPR CONSENT ----------------
-
-function checkConsent() {
-
-    const consent = document.getElementById("consent");
-
-    if (!consent.checked) {
-
-        alert("You must accept privacy policy!");
-
-        return false;
-    }
-
-    return true;
-}
-
-// ---------------- SIMULATE DATA LEAK ----------------
-
-function simulateLeak() {
-
-    const leakBox = document.getElementById("leak-box");
-
-    if (leakBox) {
-
-        leakBox.innerHTML = `
-        <h3 style="color:red;">
-            WARNING: Health Data Exposed!
-        </h3>
-
-        <p>
-            Email + Heart Rate + Sleep Data Leaked
-        </p>
-        `;
-    }
-}
-
-// ---------------- APPLY MITIGATION ----------------
-
-function applyMitigation() {
-
-    const mitigationBox = document.getElementById("mitigation-box");
-
-    if (mitigationBox) {
-
-        mitigationBox.innerHTML = `
-        <h3 style="color:green;">
-            Privacy Protection Enabled
-        </h3>
-
-        <ul>
-            <li>Encryption Enabled</li>
-            <li>Pseudonymization Applied</li>
-            <li>Consent Tracking Enabled</li>
-            <li>Secure Authentication Enabled</li>
-        </ul>
-        `;
-    }
-
-    increasePrivacyScore();
-}
-
-// ---------------- CHART DEMO ----------------
-
-window.onload = function () {
-
-    const chartCanvas = document.getElementById("healthChart");
-
-    if (chartCanvas) {
-
-        new Chart(chartCanvas, {
-
-            type: 'bar',
-
-            data: {
-
-                labels: [
-                    'Heart Rate',
-                    'Steps',
-                    'Calories',
-                    'Sleep'
+                data: [
+                    78,
+                    80,
+                    76,
+                    82,
+                    85,
+                    79,
+                    81
                 ],
 
-                datasets: [{
+                tension: 0.4,
 
-                    label: 'Health Metrics',
+                fill: true
+            }]
+        },
 
-                    data: [78, 6000, 1800, 7],
+        options: {
 
-                    borderWidth: 1
-                }]
-            }
-        });
-    }
-};
+            responsive: true
+        }
+    });
+}

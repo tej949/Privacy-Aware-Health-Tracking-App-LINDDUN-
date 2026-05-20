@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>GDPR Compliance</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+
+<body class="bg-[#f5f9ff]">
+
+<div class="max-w-6xl mx-auto py-20">
+
+    <h1 class="text-6xl font-bold text-blue-600">
+
+        GDPR Compliance Center
+
+    </h1>
+
+    <p class="mt-6 text-2xl text-gray-500">
+
+        Privacy compliance implementation using LINDDUN engineering.
+
+    </p>
+
+    <div class="grid grid-cols-2 gap-8 mt-16">
+
+        {% for principle in principles %}
+
+        <div class="bg-white p-10 rounded-3xl shadow-lg">
+
+            <h2 class="text-3xl font-bold text-green-500">
+
+                {{ principle }}
+
+            </h2>
+
+            <p class="mt-5 text-gray-500">
+
+                GDPR principle implemented successfully.
+
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

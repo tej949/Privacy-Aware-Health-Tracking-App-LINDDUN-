@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Data Flow Diagram - Healthcare Privacy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-purple-50 to-blue-100 min-h-screen">
+
+<div class="flex h-screen">
+    <!-- Sidebar -->
+    <div class="w-64 bg-white shadow-2xl border-r border-blue-200 overflow-y-auto">
+        <div class="p-6">
+            <h1 class="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                HealthCare+
+            </h1>
+        </div>
+        
+        <nav class="space-y-2 px-4 py-6">
+            <a href="/dashboard" class="block px-4 py-3 rounded-lg hover:bg-blue-50 text-gray-700 font-medium transition">
+                📊 Dashboard
+            </a>
+            <a href="/dfd" class="block px-4 py-3 rounded-lg bg-blue-100 border-l-4 border-blue-600 text-blue-700 font-semibold">
+                🔄 DFD Diagram
+            </a>
+            <a href="/threats" class="block px-4 py-3 rounded-lg hover:bg-red-50 text-gray-700 font-medium transition">
+                ⚠️ Threat Analysis
+            </a>
+            <a href="/threat_matrix" class="block px-4 py-3 rounded-lg hover:bg-orange-50 text-gray-700 font-medium transition">
+                📋 Threat Matrix
+            </a>
+            <a href="/gdpr" class="block px-4 py-3 rounded-lg hover:bg-green-50 text-gray-700 font-medium transition">
+                ✅ GDPR Compliance
+            </a>
+            <a href="/pet" class="block px-4 py-3 rounded-lg hover:bg-purple-50 text-gray-700 font-medium transition">
+                🔐 PET Solutions
+            </a>
+            <a href="/logout" class="block px-4 py-3 rounded-lg hover:bg-red-50 text-gray-700 font-medium transition mt-8">
+                🚪 Logout
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 overflow-y-auto">
+        <div class="p-8">
+            <div class="mb-8">
+                <h2 class="text-4xl font-bold text-gray-800">Data Flow Diagram</h2>
+                <p class="text-gray-600 mt-2">Interactive visualization of healthcare data flows and privacy boundaries</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                <!-- DFD Diagram -->
+                <div class="lg:col-span-2 bg-white rounded-2xl shadow-xl p-8">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">Healthcare Privacy Data Flows</h3>
+                    <div id="dfd-container" class="bg-gray-50 rounded-lg p-6 overflow-x-auto min-h-96">
+                        <svg id="dfd-svg" width="100%" height="600" style="border: 1px solid #e5e7eb; border-radius: 8px;"></svg>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-4">Click on DFD components to see related threats and data flows</p>
+                </div>
+
+                <!-- Component Details Panel -->
+                <div class="bg-white rounded-2xl shadow-xl p-8">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">Component Details</h3>
+                    
+                    <div id="component-panel" class="space-y-4">
+                        <div class="text-center text-gray-500 py-8">
+                            <p class="text-sm">Click on a DFD component to view details</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DFD Components Reference -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-blue-500 cursor-pointer hover:shadow-xl transition" data-component="user">
+                    <h4 class="font-bold text-gray-800 mb-2">👤 User</h4>
+                    <p class="text-sm text-gray-600">Healthcare application user providing personal and health data</p>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-purple-500 cursor-pointer hover:shadow-xl transition" data-component="auth">
+                    <h4 class="font-bold text-gray-800 mb-2">🔐 Authentication</h4>
+                    <p class="text-sm text-gray-600">Login system managing user credentials and sessions</p>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-green-500 cursor-pointer hover:shadow-xl transition" data-component="health">
+                    <h4 class="font-bold text-gray-800 mb-2">❤️ Health System</h4>
+                    <p class="text-sm text-gray-600">Tracking health metrics and wellness data</p>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-red-500 cursor-pointer hover:shadow-xl transition" data-component="database">
+                    <h4 class="font-bold text-gray-800 mb-2">🗄️ Database</h4>
+                    <p class="text-sm text-gray-600">Centralized storage for all user data and records</p>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-orange-500 cursor-pointer hover:shadow-xl transition" data-component="analytics">
+                    <h4 class="font-bold text-gray-800 mb-2">📊 Analytics</h4>
+                    <p class="text-sm text-gray-600">Processing and analyzing health data patterns</p>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-yellow-500 cursor-pointer hover:shadow-xl transition" data-component="admin">
+                    <h4 class="font-bold text-gray-800 mb-2">👨‍💼 Admin Panel</h4>
+                    <p class="text-sm text-gray-600">Administrative access and monitoring dashboard</p>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-indigo-500 cursor-pointer hover:shadow-xl transition" data-component="security">
+                    <h4 class="font-bold text-gray-800 mb-2">🔒 Security Layer</h4>
+                    <p class="text-sm text-gray-600">Encryption, access control, and audit logging</p>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-6 border-l-4 border-cyan-500 cursor-pointer hover:shadow-xl transition" data-component="audit">
+                    <h4 class="font-bold text-gray-800 mb-2">📝 Audit Logs</h4>
+                    <p class="text-sm text-gray-600">Recording all data access and system activities</p>
+                </div>
+            </div>
+
+            <!-- Trust Boundaries -->
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Security & Privacy Boundaries</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="border-2 border-green-400 rounded-lg p-6 bg-green-50">
+                        <h4 class="font-bold text-green-800 mb-3">🟢 Trusted Boundary</h4>
+                        <ul class="text-sm text-gray-700 space-y-2">
+                            <li>✓ Encrypted communication</li>
+                            <li>✓ Authentication required</li>
+                            <li>✓ Audit logging enabled</li>
+                        </ul>
+                    </div>
+
+                    <div class="border-2 border-yellow-400 rounded-lg p-6 bg-yellow-50">
+                        <h4 class="font-bold text-yellow-800 mb-3">🟡 Semi-Trusted Boundary</h4>
+                        <ul class="text-sm text-gray-700 space-y-2">
+                            <li>⚠ User data exposure risk</li>
+                            <li>⚠ Limited encryption</li>
+                            <li>⚠ Access logging active</li>
+                        </ul>
+                    </div>
+
+                    <div class="border-2 border-red-400 rounded-lg p-6 bg-red-50">
+                        <h4 class="font-bold text-red-800 mb-3">🔴 External Boundary</h4>
+                        <ul class="text-sm text-gray-700 space-y-2">
+                            <li>✗ High exposure risk</li>
+                            <li>✗ Network boundary</li>
+                            <li>✗ Requires VPN/SSL</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Flow Analysis -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 mt-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Data Sensitivity by Component</h3>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <canvas id="sensitivity-chart"></canvas>
+                    </div>
+                    <div class="flex flex-col justify-center">
+                        <div class="space-y-4">
+                            <div>
+                                <p class="font-semibold text-gray-800">PII (Personally Identifiable Information)</p>
+                                <p class="text-sm text-gray-600">Name, Email, Age - High sensitivity</p>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-gray-800">Health Data</p>
+                                <p class="text-sm text-gray-600">Heart rate, steps, sleep - Critical sensitivity</p>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-gray-800">Behavioral Data</p>
+                                <p class="text-sm text-gray-600">Activity patterns, timestamps - Medium sensitivity</p>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-gray-800">Metadata</p>
+                                <p class="text-sm text-gray-600">Logs, session data - Medium sensitivity</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Component information
+const componentInfo = {
+    user: {
+        name: 'User',
+        description: 'Healthcare application user providing personal and health data',
+        threats: ['Identifiability', 'Unawareness', 'Non-Repudiation'],
+        dataHandled: ['Personal Information', 'Health Metrics', 'Behavioral Data'],
+        mitigations: ['User Consent', 'Transparency', 'Privacy Notices']
+    },
+    auth: {
+        name: 'Authentication System',
+        description: 'Login system managing user credentials and sessions',
+        threats: ['Disclosure', 'Non-Repudiation'],
+        dataHandled: ['Email', 'Password Hash', 'Session Tokens'],
+        mitigations: ['Password Hashing', 'Session Protection', 'MFA']
+    },
+    health: {
+        name: 'Health Tracking System',
+        description: 'Tracking health metrics and wellness data',
+        threats: ['Linkability', 'Identifiability', 'Disclosure'],
+        dataHandled: ['Heart Rate', 'Steps', 'Sleep Hours', 'Calories'],
+        mitigations: ['Encryption', 'Anonymization', 'Data Minimization']
+    },
+    database: {
+        name: 'Health Database',
+        description: 'Centralized storage for all user data and records',
+        threats: ['Disclosure', 'Detectability', 'Identifiability'],
+        dataHandled: ['All User Data', 'Health Records', 'Metadata'],
+        mitigations: ['AES Encryption', 'Access Control', 'Audit Logging']
+    },
+    analytics: {
+        name: 'Analytics Engine',
+        description: 'Processing and analyzing health data patterns',
+        threats: ['Linkability', 'Detectability', 'Unawareness'],
+        dataHandled: ['Aggregated Health Data', 'User Patterns', 'Behavioral Profiles'],
+        mitigations: ['Pseudonymization', 'Anonymous IDs', 'Data Anonymization']
+    },
+    admin: {
+        name: 'Admin Dashboard',
+        description: 'Administrative access and monitoring dashboard',
+        threats: ['Disclosure', 'Non-Repudiation', 'Detectability'],
+        dataHandled: ['User Records', 'System Metrics', 'Audit Logs'],
+        mitigations: ['Role-Based Access Control', 'Admin Logging', 'Encrypted Communications']
+    },
+    security: {
+        name: 'Security Layer',
+        description: 'Encryption, access control, and audit logging',
+        threats: [],
+        dataHandled: ['Security Policies', 'Access Rules', 'Encryption Keys'],
+        mitigations: ['Multi-layered Security', 'Zero Trust Architecture', 'Key Management']
+    },
+    audit: {
+        name: 'Audit Logs',
+        description: 'Recording all data access and system activities',
+        threats: ['Non-Repudiation', 'Detectability'],
+        dataHandled: ['Access Records', 'Activity History', 'User Actions'],
+        mitigations: ['Immutable Logging', 'Log Retention Policies', 'Log Encryption']
+    }
+};
+
+// Draw DFD using SVG
+function drawDFD() {
+    const svg = document.getElementById('dfd-svg');
+    const ns = "http://www.w3.org/2000/svg";
+    
+    // Clear previous SVG
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    
+    // Define DFD components positions
+    const components = [
+        { id: 'user', x: 50, y: 50, label: '👤 User', color: '#3b82f6' },
+        { id: 'auth', x: 250, y: 50, label: '🔐 Auth', color: '#a855f7' },
+        { id: 'health', x: 450, y: 50, label: '❤️ Health', color: '#10b981' },
+        { id: 'database', x: 650, y: 50, label: '🗄️ DB', color: '#ef4444' },
+        { id: 'analytics', x: 250, y: 250, label: '📊 Analytics', color: '#f59e0b' },
+        { id: 'admin', x: 650, y: 250, label: '👨‍💼 Admin', color: '#eab308' },
+        { id: 'security', x: 450, y: 450, label: '🔒 Security', color: '#6366f1' },
+        { id: 'audit', x: 250, y: 450, label: '📝 Audit', color: '#06b6d4' }
+    ];
+    
+    // Draw connections
+    const connections = [
+        { from: 0, to: 1 },  // User -> Auth
+        { from: 1, to: 2 },  // Auth -> Health
+        { from: 2, to: 3 },  // Health -> DB
+        { from: 3, to: 4 },  // DB -> Analytics
+        { from: 3, to: 5 },  // DB -> Admin
+        { from: 0, to: 6 },  // User -> Security
+        { from: 4, to: 6 },  // Analytics -> Security
+        { from: 1, to: 7 },  // Auth -> Audit
+        { from: 3, to: 7 }   // DB -> Audit
+    ];
+    
+    // Draw arrows/connections
+    connections.forEach(conn => {
+        const from = components[conn.from];
+        const to = components[conn.to];
+        
+        const line = document.createElementNS(ns, 'line');
+        line.setAttribute('x1', from.x + 50);
+        line.setAttribute('y1', from.y + 50);
+        line.setAttribute('x2', to.x + 50);
+        line.setAttribute('y2', to.y + 50);
+        line.setAttribute('stroke', '#9ca3af');
+        line.setAttribute('stroke-width', '2');
+        line.setAttribute('marker-end', 'url(#arrowhead)');
+        svg.appendChild(line);
+    });
+    
+    // Define arrow marker
+    const defs = document.createElementNS(ns, 'defs');
+    const marker = document.createElementNS(ns, 'marker');
+    marker.setAttribute('id', 'arrowhead');
+    marker.setAttribute('markerWidth', '10');
+    marker.setAttribute('markerHeight', '10');
+    marker.setAttribute('refX', '9');
+    marker.setAttribute('refY', '3');
+    marker.setAttribute('orient', 'auto');
+    const polygon = document.createElementNS(ns, 'polygon');
+    polygon.setAttribute('points', '0 0, 10 3, 0 6');
+    polygon.setAttribute('fill', '#9ca3af');
+    marker.appendChild(polygon);
+    defs.appendChild(marker);
+    svg.appendChild(defs);
+    
+    // Draw components
+    components.forEach(comp => {
+        // Circle background
+        const circle = document.createElementNS(ns, 'circle');
+        circle.setAttribute('cx', comp.x + 50);
+        circle.setAttribute('cy', comp.y + 50);
+        circle.setAttribute('r', '40');
+        circle.setAttribute('fill', comp.color);
+        circle.setAttribute('opacity', '0.8');
+        circle.setAttribute('class', 'component-node');
+        circle.setAttribute('data-component', comp.id);
+        circle.style.cursor = 'pointer';
+        circle.addEventListener('click', () => showComponentDetails(comp.id));
+        svg.appendChild(circle);
+        
+        // Label
+        const text = document.createElementNS(ns, 'text');
+        text.setAttribute('x', comp.x + 50);
+        text.setAttribute('y', comp.y + 55);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('fill', 'white');
+        text.setAttribute('font-weight', 'bold');
+        text.setAttribute('font-size', '12');
+        text.setAttribute('pointer-events', 'none');
+        text.textContent = comp.label;
+        svg.appendChild(text);
+    });
+}
+
+function showComponentDetails(componentId) {
+    const info = componentInfo[componentId];
+    const panel = document.getElementById('component-panel');
+    
+    let html = `
+        <div class="space-y-4">
+            <div>
+                <h4 class="font-bold text-lg text-gray-800">${info.name}</h4>
+                <p class="text-sm text-gray-600 mt-2">${info.description}</p>
+            </div>
+            
+            <div>
+                <h5 class="font-semibold text-gray-800 mb-2">LINDDUN Threats</h5>
+                <div class="space-y-1">
+    `;
+    
+    info.threats.forEach(threat => {
+        html += `<p class="text-sm px-2 py-1 bg-red-100 text-red-800 rounded">⚠️ ${threat}</p>`;
+    });
+    
+    html += `
+                </div>
+            </div>
+            
+            <div>
+                <h5 class="font-semibold text-gray-800 mb-2">Data Handled</h5>
+                <div class="space-y-1">
+    `;
+    
+    info.dataHandled.forEach(data => {
+        html += `<p class="text-sm px-2 py-1 bg-yellow-100 text-yellow-800 rounded">📦 ${data}</p>`;
+    });
+    
+    html += `
+                </div>
+            </div>
+            
+            <div>
+                <h5 class="font-semibold text-gray-800 mb-2">Mitigations</h5>
+                <div class="space-y-1">
+    `;
+    
+    info.mitigations.forEach(mitigation => {
+        html += `<p class="text-sm px-2 py-1 bg-green-100 text-green-800 rounded">✓ ${mitigation}</p>`;
+    });
+    
+    html += `
+                </div>
+            </div>
+        </div>
+    `;
+    
+    panel.innerHTML = html;
+}
+
+// Initialize data sensitivity chart
+function initSensitivityChart() {
+    const ctx = document.getElementById('sensitivity-chart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['PII', 'Health Data', 'Behavioral Data', 'Metadata'],
+            datasets: [{
+                label: 'Data Sensitivity Level',
+                data: [85, 95, 60, 45],
+                backgroundColor: ['#ef4444', '#dc2626', '#fbbf24', '#60a5fa'],
+                borderRadius: 8
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+}
+
+// Add click handlers to component reference cards
+document.querySelectorAll('[data-component]').forEach(card => {
+    card.addEventListener('click', function() {
+        showComponentDetails(this.dataset.component);
+    });
+});
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    drawDFD();
+    initSensitivityChart();
+});
+</script>
+
+</body>
+</html>
+
+<body class="bg-[#f5f9ff]">
+
+<div class="max-w-7xl mx-auto py-16 px-10">
+
+    <h1 class="text-6xl font-bold text-blue-600">
+
+        Privacy-Focused Data Flow Diagram
+
+    </h1>
+
+    <p class="mt-6 text-2xl text-gray-500">
+
+        LINDDUN-based healthcare data flow analysis.
+
+    </p>
+
+    <!-- DFD VISUAL -->
+
+    <div class="bg-white mt-16 p-12 rounded-3xl shadow-2xl">
+
+        <div class="flex justify-between items-center">
+
+            <div class="bg-blue-500 text-white p-8 rounded-3xl text-center">
+
+                User
+
+            </div>
+
+            <div class="text-5xl">
+                →
+            </div>
+
+            <div class="bg-cyan-500 text-white p-8 rounded-3xl text-center">
+
+                Healthcare App
+
+            </div>
+
+            <div class="text-5xl">
+                →
+            </div>
+
+            <div class="bg-green-500 text-white p-8 rounded-3xl text-center">
+
+                Health Database
+
+            </div>
+
+            <div class="text-5xl">
+                →
+            </div>
+
+            <div class="bg-orange-500 text-white p-8 rounded-3xl text-center">
+
+                Analytics Engine
+
+            </div>
+
+            <div class="text-5xl">
+                →
+            </div>
+
+            <div class="bg-red-500 text-white p-8 rounded-3xl text-center">
+
+                Admin
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- EXPLANATION -->
+
+    <div class="grid grid-cols-2 gap-8 mt-12">
+
+        <div class="bg-white p-8 rounded-3xl shadow-lg">
+
+            <h2 class="text-3xl font-bold text-blue-600">
+
+                Personal Data Flows
+
+            </h2>
+
+            <ul class="mt-5 text-gray-500 space-y-3 text-lg">
+
+                <li>• User health data collection</li>
+                <li>• Authentication processing</li>
+                <li>• Health analytics generation</li>
+                <li>• Data storage and retrieval</li>
+
+            </ul>
+
+        </div>
+
+        <div class="bg-white p-8 rounded-3xl shadow-lg">
+
+            <h2 class="text-3xl font-bold text-red-500">
+
+                Trust Boundaries
+
+            </h2>
+
+            <ul class="mt-5 text-gray-500 space-y-3 text-lg">
+
+                <li>• User ↔ Application</li>
+                <li>• Application ↔ Database</li>
+                <li>• Database ↔ Analytics</li>
+                <li>• Analytics ↔ Admin Panel</li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

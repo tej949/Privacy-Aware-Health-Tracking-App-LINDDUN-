@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>LINDDUN Threat Matrix</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+
+<body class="bg-[#f5f9ff]">
+
+<div class="max-w-7xl mx-auto py-16 px-10">
+
+    <h1 class="text-6xl font-bold text-red-500">
+
+        LINDDUN Threat Matrix
+
+    </h1>
+
+    <div class="bg-white mt-12 p-10 rounded-3xl shadow-2xl overflow-auto">
+
+        <table class="w-full">
+
+            <tr class="border-b text-left bg-gray-100">
+
+                <th class="p-5">DFD Element</th>
+                <th class="p-5">Threat</th>
+                <th class="p-5">Severity</th>
+                <th class="p-5">Impact</th>
+                <th class="p-5">Mitigation</th>
+
+            </tr>
+
+            {% for threat in threats %}
+
+            <tr class="border-b hover:bg-gray-50">
+
+                <td class="p-5">{{ threat.dfd }}</td>
+
+                <td class="p-5">{{ threat.threat }}</td>
+
+                <td class="p-5">
+
+                    <span class="
+                    px-4 py-2 rounded-xl text-white
+                    {% if threat.severity == 'High' %}
+                        bg-red-500
+                    {% else %}
+                        bg-yellow-500
+                    {% endif %}
+                    ">
+
+                        {{ threat.severity }}
+
+                    </span>
+
+                </td>
+
+                <td class="p-5">{{ threat.impact }}</td>
+
+                <td class="p-5">{{ threat.mitigation }}</td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

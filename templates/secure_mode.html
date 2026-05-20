@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Secure Mode</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+
+<body class="bg-[#f5f9ff]">
+
+<!-- NAVBAR -->
+
+<div class="bg-white shadow-md px-10 py-5 flex justify-between items-center">
+
+    <h1 class="text-3xl font-bold text-blue-600">
+
+        HealthCare+
+
+    </h1>
+
+    <div class="flex gap-5">
+
+        <a href="/dashboard">
+
+            <div class="hover:text-blue-600">
+                Dashboard
+            </div>
+
+        </a>
+
+        <a href="/admin">
+
+            <div class="hover:text-blue-600">
+                Admin Panel
+            </div>
+
+        </a>
+
+        <a href="/gdpr">
+
+            <div class="hover:text-blue-600">
+                GDPR Compliance
+            </div>
+
+        </a>
+
+    </div>
+
+</div>
+
+<!-- MAIN CONTENT -->
+
+<div class="p-10">
+
+    <!-- HERO -->
+
+    <div class="bg-gradient-to-r from-green-500 to-cyan-500
+    p-12 rounded-3xl text-white shadow-2xl">
+
+        <h1 class="text-6xl font-bold">
+
+            Secure Privacy Mode Enabled
+
+        </h1>
+
+        <p class="mt-6 text-2xl">
+
+            Privacy Enhancing Technologies applied successfully.
+
+        </p>
+
+        <div class="mt-8 text-4xl font-bold">
+
+            Privacy Score: {{ secure_score }}%
+
+        </div>
+
+    </div>
+
+    <!-- MITIGATION CARDS -->
+
+    <div class="grid grid-cols-2 gap-8 mt-12">
+
+        <div class="bg-white p-8 rounded-3xl shadow-lg">
+
+            <h2 class="text-3xl font-bold text-green-500">
+
+                Encryption Enabled
+
+            </h2>
+
+            <p class="mt-4 text-gray-500">
+
+                Sensitive medical data protected using encryption.
+
+            </p>
+
+        </div>
+
+        <div class="bg-white p-8 rounded-3xl shadow-lg">
+
+            <h2 class="text-3xl font-bold text-green-500">
+
+                Pseudonymization
+
+            </h2>
+
+            <p class="mt-4 text-gray-500">
+
+                User identity hidden from analytics systems.
+
+            </p>
+
+        </div>
+
+        <div class="bg-white p-8 rounded-3xl shadow-lg">
+
+            <h2 class="text-3xl font-bold text-green-500">
+
+                Consent Tracking
+
+            </h2>
+
+            <p class="mt-4 text-gray-500">
+
+                GDPR-compliant consent management enabled.
+
+            </p>
+
+        </div>
+
+        <div class="bg-white p-8 rounded-3xl shadow-lg">
+
+            <h2 class="text-3xl font-bold text-green-500">
+
+                Secure Authentication
+
+            </h2>
+
+            <p class="mt-4 text-gray-500">
+
+                Improved login security and access control.
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- PET SECTION -->
+
+    <div class="bg-white mt-10 p-10 rounded-3xl shadow-lg">
+
+        <h1 class="text-4xl font-bold text-blue-600">
+
+            Privacy Enhancing Technologies Applied
+
+        </h1>
+
+        <div class="grid grid-cols-3 gap-8 mt-10">
+
+            <div class="bg-blue-50 p-8 rounded-3xl">
+
+                <h2 class="text-2xl font-bold">
+
+                    AES Encryption
+
+                </h2>
+
+                <p class="mt-4 text-gray-500">
+
+                    Secures medical records.
+
+                </p>
+
+            </div>
+
+            <div class="bg-blue-50 p-8 rounded-3xl">
+
+                <h2 class="text-2xl font-bold">
+
+                    Pseudonymization
+
+                </h2>
+
+                <p class="mt-4 text-gray-500">
+
+                    Hides identifiable information.
+
+                </p>
+
+            </div>
+
+            <div class="bg-blue-50 p-8 rounded-3xl">
+
+                <h2 class="text-2xl font-bold">
+
+                    Access Control
+
+                </h2>
+
+                <p class="mt-4 text-gray-500">
+
+                    Prevents unauthorized access.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

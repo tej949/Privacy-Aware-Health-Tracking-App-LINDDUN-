@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attack Simulation - Privacy Testing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body class="bg-gradient-to-br from-red-50 via-orange-50 to-red-100 min-h-screen">
+
+<div class="flex h-screen">
+    <!-- Sidebar -->
+    <div class="w-64 bg-white shadow-2xl border-r border-red-200 overflow-y-auto">
+        <div class="p-6">
+            <h1 class="text-3xl font-bold bg-gradient-to-r from-red-600 to-orange-600 bg-clip-text text-transparent">
+                HealthCare+
+            </h1>
+        </div>
+        
+        <nav class="space-y-2 px-4 py-6">
+            <a href="/dashboard" class="block px-4 py-3 rounded-lg hover:bg-blue-50 text-gray-700 font-medium transition">
+                📊 Dashboard
+            </a>
+            <a href="/attack" class="block px-4 py-3 rounded-lg bg-red-100 border-l-4 border-red-600 text-red-700 font-semibold">
+                🎯 Attack Simulator
+            </a>
+            <a href="/threats" class="block px-4 py-3 rounded-lg hover:bg-red-50 text-gray-700 font-medium transition">
+                ⚠️ Threat Analysis
+            </a>
+            <a href="/threat_matrix" class="block px-4 py-3 rounded-lg hover:bg-orange-50 text-gray-700 font-medium transition">
+                📋 Threat Matrix
+            </a>
+            <a href="/gdpr" class="block px-4 py-3 rounded-lg hover:bg-green-50 text-gray-700 font-medium transition">
+                ✅ GDPR Compliance
+            </a>
+            <a href="/logout" class="block px-4 py-3 rounded-lg hover:bg-red-50 text-gray-700 font-medium transition mt-8">
+                🚪 Logout
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 overflow-y-auto">
+        <div class="p-8">
+            <div class="mb-8">
+                <h2 class="text-4xl font-bold text-gray-800">🎯 Privacy Attack Simulation</h2>
+                <p class="text-gray-600 mt-2">Real-time demonstration of privacy attacks on healthcare data</p>
+            </div>
+
+            <!-- Warning Banner -->
+            <div class="bg-red-100 border-l-4 border-red-600 rounded-lg p-6 mb-8">
+                <p class="text-red-800 font-semibold">⚠️ Educational Demo</p>
+                <p class="text-red-700 text-sm mt-1">This simulates real privacy attacks to demonstrate system vulnerabilities and the impact of different threats</p>
+            </div>
+
+            <!-- Attack Scenarios -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Attack Selection -->
+                <div class="bg-white rounded-2xl shadow-xl p-8">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">Select Attack Scenario</h3>
+                    
+                    <div class="space-y-4">
+                        <button class="attack-btn w-full text-left p-4 bg-gradient-to-r from-red-50 to-red-100 border-2 border-red-400 rounded-lg hover:shadow-lg transition" data-attack="data_leak">
+                            <h4 class="font-bold text-red-800 mb-2">💾 Data Leak Attack</h4>
+                            <p class="text-sm text-red-700">Exposes unencrypted health records publicly</p>
+                            <p class="text-xs text-red-600 mt-2">Impact: Disclosure, Identifiability</p>
+                        </button>
+
+                        <button class="attack-btn w-full text-left p-4 bg-gradient-to-r from-orange-50 to-orange-100 border-2 border-orange-400 rounded-lg hover:shadow-lg transition" data-attack="identity_linking">
+                            <h4 class="font-bold text-orange-800 mb-2">🔗 Identity Linking Attack</h4>
+                            <p class="text-sm text-orange-700">Attacker links anonymous health data to real identity</p>
+                            <p class="text-xs text-orange-600 mt-2">Impact: Identifiability, Linkability</p>
+                        </button>
+
+                        <button class="attack-btn w-full text-left p-4 bg-gradient-to-r from-yellow-50 to-yellow-100 border-2 border-yellow-400 rounded-lg hover:shadow-lg transition" data-attack="unauthorized_admin_access">
+                            <h4 class="font-bold text-yellow-800 mb-2">👨‍💼 Admin Access Abuse</h4>
+                            <p class="text-sm text-yellow-700">Admin gains unrestricted access to all user records</p>
+                            <p class="text-xs text-yellow-600 mt-2">Impact: Disclosure, Non-Repudiation</p>
+                        </button>
+
+                        <button class="attack-btn w-full text-left p-4 bg-gradient-to-r from-purple-50 to-purple-100 border-2 border-purple-400 rounded-lg hover:shadow-lg transition" data-attack="consent_bypass">
+                            <h4 class="font-bold text-purple-800 mb-2">📋 Consent Bypass</h4>
+                            <p class="text-sm text-purple-700">Data collected and processed without user consent</p>
+                            <p class="text-xs text-purple-600 mt-2">Impact: Unawareness, Non-Compliance</p>
+                        </button>
+
+                        <button class="attack-btn w-full text-left p-4 bg-gradient-to-r from-pink-50 to-pink-100 border-2 border-pink-400 rounded-lg hover:shadow-lg transition" data-attack="behavioral_tracking">
+                            <h4 class="font-bold text-pink-800 mb-2">👁️ Behavioral Tracking</h4>
+                            <p class="text-sm text-pink-700">Hidden activity tracking enables user profiling</p>
+                            <p class="text-xs text-pink-600 mt-2">Impact: Linkability, Unawareness</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Attack Results -->
+                <div class="bg-white rounded-2xl shadow-xl p-8">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">Attack Impact Analysis</h3>
+                    
+                    <div id="attack-results" class="space-y-4">
+                        <div class="text-center text-gray-500 py-12">
+                            <p class="text-sm">Click on an attack scenario to see impact</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Score Comparison -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white rounded-2xl shadow-xl p-8">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">Privacy Score Impact</h3>
+                    <canvas id="impact-chart"></canvas>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-xl p-8">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">LINDDUN Threat Escalation</h3>
+                    <canvas id="threat-escalation-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Attack Timeline -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6">Attack Execution Timeline</h3>
+                
+                <div id="timeline" class="space-y-4">
+                    <div class="text-center text-gray-500 py-8">
+                        <p class="text-sm">Select an attack to see execution timeline</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mitigation Recommendations -->
+            <div class="bg-green-50 border-l-4 border-green-600 rounded-lg p-8">
+                <h3 class="text-2xl font-bold text-green-800 mb-6">Recommended Mitigations</h3>
+                
+                <div id="mitigations" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="text-center text-gray-500 py-8">
+                        <p class="text-sm">Select an attack to see mitigations</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Attack data
+const attacks = {
+    data_leak: {
+        name: 'Data Leak Attack',
+        description: 'Unencrypted health records exposed publicly',
+        severityIncrease: {
+            disclosure: 50,
+            identifiability: 35,
+            detectability: 30,
+            linkability: 25
+        },
+        timeline: [
+            'Attacker gains network access',
+            'Database encryption disabled',
+            'Health records downloaded (1000+ records)',
+            'Records posted to public forum',
+            'User identities exposed',
+            'Lawsuits filed, GDPR penalties imposed'
+        ],
+        mitigations: [
+            { name: 'AES-256 Encryption', priority: 'Critical' },
+            { name: 'Access Control Lists', priority: 'Critical' },
+            { name: 'Network Segmentation', priority: 'High' },
+            { name: 'Data Masking', priority: 'High' },
+            { name: 'Incident Response Plan', priority: 'Medium' }
+        ]
+    },
+    identity_linking: {
+        name: 'Identity Linking Attack',
+        description: 'Attacker links anonymous health data to real identity',
+        severityIncrease: {
+            identifiability: 55,
+            linkability: 45,
+            disclosure: 20,
+            detectability: 25
+        },
+        timeline: [
+            'Attacker obtains anonymized dataset',
+            'Cross-references with public records',
+            'Links health data to individuals',
+            'Creates detailed health profiles',
+            'Sells data to insurance companies',
+            'User health information leaked to employers'
+        ],
+        mitigations: [
+            { name: 'Pseudonymization', priority: 'Critical' },
+            { name: 'K-Anonymity Checks', priority: 'Critical' },
+            { name: 'Data Generalization', priority: 'High' },
+            { name: 'Access Control', priority: 'High' },
+            { name: 'Tokenization', priority: 'Medium' }
+        ]
+    },
+    unauthorized_admin_access: {
+        name: 'Admin Access Abuse',
+        description: 'Admin gains unrestricted access to all user records',
+        severityIncrease: {
+            disclosure: 60,
+            non_repudiation: 50,
+            detectability: 40,
+            identifiability: 30
+        },
+        timeline: [
+            'Malicious admin hired/compromised',
+            'System restrictions bypassed',
+            'All user records accessed',
+            'Data copied to external drive',
+            'Sold to third parties',
+            'Zero audit trail of access'
+        ],
+        mitigations: [
+            { name: 'Least Privilege Access', priority: 'Critical' },
+            { name: 'Comprehensive Audit Logging', priority: 'Critical' },
+            { name: 'Role-Based Access Control', priority: 'High' },
+            { name: 'Admin Action Approval', priority: 'High' },
+            { name: 'Background Checks', priority: 'High' }
+        ]
+    },
+    consent_bypass: {
+        name: 'Consent Bypass',
+        description: 'Data collected and processed without user consent',
+        severityIncrease: {
+            non_compliance: 70,
+            unawareness: 60,
+            disclosure: 25,
+            identifiability: 20
+        },
+        timeline: [
+            'Terms & Conditions modified',
+            'Consent checkboxes hidden',
+            'Hidden data collection enabled',
+            'Third-party sharing activated',
+            'Users unaware of data usage',
+            'GDPR violations detected'
+        ],
+        mitigations: [
+            { name: 'Explicit Consent Management', priority: 'Critical' },
+            { name: 'Privacy Policy Transparency', priority: 'Critical' },
+            { name: 'Consent Audit Trail', priority: 'High' },
+            { name: 'User Opt-in by Default', priority: 'High' },
+            { name: 'Regular Privacy Audits', priority: 'Medium' }
+        ]
+    },
+    behavioral_tracking: {
+        name: 'Behavioral Tracking',
+        description: 'Hidden activity tracking enables user profiling',
+        severityIncrease: {
+            linkability: 65,
+            unawareness: 55,
+            detectability: 50,
+            identifiability: 35
+        },
+        timeline: [
+            'Analytics tracking code injected',
+            'Activity logs hidden from users',
+            'Behavioral patterns profiled',
+            'User profiles created',
+            'Behavior used for targeting',
+            'Users tracked across systems'
+        ],
+        mitigations: [
+            { name: 'Transparency Tools', priority: 'Critical' },
+            { name: 'Anonymous Identifiers', priority: 'Critical' },
+            { name: 'Data Minimization', priority: 'High' },
+            { name: 'User Activity Dashboard', priority: 'High' },
+            { name: 'Do Not Track Respect', priority: 'Medium' }
+        ]
+    }
+};
+
+let currentAttack = null;
+let impactChart = null;
+let threatChartInstance = null;
+
+// Attack button handlers
+document.querySelectorAll('.attack-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const attackType = this.dataset.attack;
+        simulateAttack(attackType);
+        
+        // Highlight selected button
+        document.querySelectorAll('.attack-btn').forEach(b => b.classList.remove('ring-2', 'ring-red-600'));
+        this.classList.add('ring-2', 'ring-red-600');
+    });
+});
+
+async function simulateAttack(attackType) {
+    currentAttack = attacks[attackType];
+    
+    try {
+        const response = await fetch('/api/simulate-attack', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ attack_type: attackType })
+        });
+        
+        const data = await response.json();
+        
+        // Update results
+        updateAttackResults(data);
+        updateImpactChart(data);
+        updateTimeline();
+        updateMitigations();
+        
+    } catch (error) {
+        console.error('Error simulating attack:', error);
+    }
+}
+
+function updateAttackResults(data) {
+    const resultsDiv = document.getElementById('attack-results');
+    
+    let html = `
+        <div class="bg-red-50 border-l-4 border-red-600 p-6 rounded">
+            <h4 class="font-bold text-red-800 mb-3">${currentAttack.name}</h4>
+            <p class="text-sm text-red-700 mb-4">${currentAttack.description}</p>
+            
+            <div class="space-y-3">
+                <div>
+                    <p class="text-sm font-semibold text-gray-700">Before Attack</p>
+                    <p class="text-2xl font-bold text-green-600">${Math.round(data.before_score)}%</p>
+                </div>
+                
+                <div>
+                    <p class="text-sm font-semibold text-gray-700">After Attack</p>
+                    <p class="text-2xl font-bold text-red-600">${Math.round(data.after_score)}%</p>
+                </div>
+                
+                <div class="border-t pt-3">
+                    <p class="text-sm font-semibold text-gray-700">Damage</p>
+                    <p class="text-2xl font-bold text-red-700">-${Math.round(data.delta)}%</p>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    resultsDiv.innerHTML = html;
+}
+
+function updateImpactChart(data) {
+    const ctx = document.getElementById('impact-chart').getContext('2d');
+    
+    if (impactChart) {
+        impactChart.destroy();
+    }
+    
+    impactChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Before', 'After'],
+            datasets: [{
+                label: 'Privacy Score',
+                data: [Math.round(data.before_score), Math.round(data.after_score)],
+                backgroundColor: ['#10b981', '#ef4444'],
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            },
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+}
+
+function updateTimeline() {
+    const timelineDiv = document.getElementById('timeline');
+    
+    let html = '<div class="space-y-3">';
+    
+    currentAttack.timeline.forEach((event, index) => {
+        html += `
+            <div class="flex gap-4">
+                <div class="flex-shrink-0">
+                    <div class="flex items-center justify-center h-8 w-8 rounded-full bg-red-600 text-white font-bold text-sm">${index + 1}</div>
+                </div>
+                <div class="flex-grow pt-1">
+                    <p class="text-gray-800">${event}</p>
+                </div>
+            </div>
+        `;
+    });
+    
+    html += '</div>';
+    timelineDiv.innerHTML = html;
+}
+
+function updateMitigations() {
+    const mitigationsDiv = document.getElementById('mitigations');
+    
+    let html = '';
+    
+    currentAttack.mitigations.forEach(mitigation => {
+        const priorityColor = mitigation.priority === 'Critical' ? 'bg-red-100 text-red-800' : 
+                             mitigation.priority === 'High' ? 'bg-orange-100 text-orange-800' : 
+                             'bg-yellow-100 text-yellow-800';
+        
+        html += `
+            <div class="bg-white rounded-lg p-6 border-l-4 border-green-600">
+                <h4 class="font-bold text-gray-800 mb-2">${mitigation.name}</h4>
+                <span class="text-sm px-3 py-1 rounded-full ${priorityColor}">${mitigation.priority}</span>
+            </div>
+        `;
+    });
+    
+    mitigationsDiv.innerHTML = html;
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    // Load default attack
+    simulateAttack('data_leak');
+    document.querySelector('[data-attack="data_leak"]').classList.add('ring-2', 'ring-red-600');
+});
+</script>
+
+</body>
+</html>
+
+<body class="bg-[#f5f9ff]">
+
+<div class="p-10">
+
+    <h1 class="text-5xl font-bold text-red-500">
+
+        Privacy Attack Simulation
+
+    </h1>
+
+    <p class="mt-5 text-xl text-gray-500">
+
+        Demonstration of privacy attacks on healthcare data.
+
+    </p>
+
+    <!-- ATTACK BUTTONS -->
+
+    <div class="grid grid-cols-3 gap-8 mt-12">
+
+        <button onclick="simulateLeak()"
+                class="bg-red-500 text-white p-8 rounded-3xl hover:scale-105 transition">
+
+            Simulate Data Leak
+
+        </button>
+
+        <button onclick="simulateIdentity()"
+                class="bg-orange-500 text-white p-8 rounded-3xl hover:scale-105 transition">
+
+            Simulate Identity Exposure
+
+        </button>
+
+        <button onclick="simulateTracking()"
+                class="bg-yellow-500 text-white p-8 rounded-3xl hover:scale-105 transition">
+
+            Simulate Tracking Attack
+
+        </button>
+
+    </div>
+
+    <!-- OUTPUT -->
+
+    <div id="attackOutput"
+         class="bg-white p-10 rounded-3xl shadow-lg mt-12">
+
+        <h2 class="text-3xl font-bold">
+
+            Attack Output
+
+        </h2>
+
+        <p class="mt-5 text-gray-500">
+
+            No attack simulated yet.
+
+        </p>
+
+    </div>
+
+</div>
+
+<script src="/static/app.js"></script>
+
+</body>
+</html>

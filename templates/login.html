@@ -1,28 +1,69 @@
 <!DOCTYPE html>
 <html>
+
 <head>
-    <title>HealthCare+</title>
-    <link rel="stylesheet" href="/static/style.css">
+
+    <title>Login</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
 </head>
-<body>
 
-<div class="navbar">
-    <h2>HealthCare+</h2>
-</div>
+<body class="bg-gradient-to-r from-blue-100 to-cyan-100 h-screen flex justify-center items-center">
 
-<div class="container">
+<div class="bg-white p-12 rounded-3xl shadow-2xl w-[450px]">
 
-    <div class="card">
+    <h1 class="text-4xl font-bold text-center text-blue-600">
 
-        <h1>Privacy-Aware Health App</h1>
+        Welcome Back
 
-        <p>Track your health securely</p>
+    </h1>
 
-        <a href="/register">
-            <button>Create Account</button>
+    <p class="text-center text-gray-500 mt-3">
+
+        Login to your healthcare dashboard
+
+    </p>
+
+    <!-- WORKING LOGIN FORM -->
+
+    <form class="mt-8"
+          action="/login_user"
+          method="POST">
+
+        <input type="email"
+               name="email"
+               placeholder="Email"
+               class="w-full p-4 rounded-xl border mt-4"
+               required>
+
+        <input type="password"
+               name="password"
+               placeholder="Password"
+               class="w-full p-4 rounded-xl border mt-4"
+               required>
+
+        <button type="submit"
+                class="w-full bg-blue-600 text-white p-4 rounded-xl mt-6 hover:bg-blue-700 transition">
+
+            Login
+
+        </button>
+
+    </form>
+
+    <p class="text-center mt-6 text-gray-500">
+
+        Don't have an account?
+
+        <a href="/register"
+           class="text-blue-600 font-bold">
+
+           Register
+
         </a>
 
-    </div>
+    </p>
 
 </div>
 

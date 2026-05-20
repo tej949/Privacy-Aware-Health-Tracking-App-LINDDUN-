@@ -1,54 +1,136 @@
 <!DOCTYPE html>
 <html>
+
 <head>
-    <title>LINDDUN Threats</title>
-    <link rel="stylesheet" href="/static/style.css">
+
+    <title>LINDDUN Threat Analysis</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
 </head>
-<body>
 
-<div class="navbar">
-    <h2>LINDDUN Threat Analysis</h2>
+<body class="bg-[#f5f9ff]">
+
+<div class="flex">
+
+<!-- SIDEBAR -->
+
+<div class="w-[280px] h-screen bg-white shadow-xl p-8">
+
+    <h1 class="text-3xl font-bold text-blue-600">
+
+        HealthCare+
+
+    </h1>
+
+    <div class="mt-12 space-y-5">
+
+        <a href="/dashboard">
+
+            <div class="p-4 hover:bg-blue-50 rounded-2xl">
+                Dashboard
+            </div>
+
+        </a>
+
+        <div class="bg-red-500 text-white p-4 rounded-2xl">
+
+            Threat Analysis
+
+        </div>
+
+        <a href="/attack">
+
+            <div class="p-4 hover:bg-blue-50 rounded-2xl">
+                Attack Simulation
+            </div>
+
+        </a>
+
+        <a href="/secure">
+
+            <div class="p-4 hover:bg-blue-50 rounded-2xl">
+                Secure Mode
+            </div>
+
+        </a>
+
+    </div>
+
 </div>
 
-<div class="threat-container">
+<!-- MAIN CONTENT -->
 
-    <div class="threat-card high">
-        <h3>Linking</h3>
-        <p>User activities can be linked together using email and health records.</p>
-        <p><strong>Risk:</strong> High</p>
+<div class="flex-1 p-10">
+
+    <div class="flex justify-between items-center">
+
+        <h1 class="text-5xl font-bold text-gray-800">
+
+            LINDDUN Threat Analysis
+
+        </h1>
+
+        <div class="bg-red-500 text-white px-8 py-4 rounded-2xl">
+
+            Privacy Score: {{ privacy_score }}%
+
+        </div>
+
     </div>
 
-    <div class="threat-card high">
-        <h3>Identifying</h3>
-        <p>Email reveals identity associated with medical data.</p>
-        <p><strong>Risk:</strong> High</p>
-    </div>
+    <!-- THREAT CARDS -->
 
-    <div class="threat-card medium">
-        <h3>Detectability</h3>
-        <p>Attackers can identify whether users exist in system.</p>
-        <p><strong>Risk:</strong> Medium</p>
-    </div>
+    <div class="grid grid-cols-2 gap-8 mt-10">
 
-    <div class="threat-card high">
-        <h3>Data Disclosure</h3>
-        <p>Health data stored in plain text may leak.</p>
-        <p><strong>Risk:</strong> High</p>
-    </div>
+        {% for threat in threats %}
 
-    <div class="threat-card medium">
-        <h3>Unawareness</h3>
-        <p>Users may not know how their data is used.</p>
-        <p><strong>Risk:</strong> Medium</p>
+        <div class="bg-white p-8 rounded-3xl shadow-lg border-l-[12px]
+        {% if threat.severity == 'High' %}
+            border-red-500
+        {% else %}
+            border-yellow-500
+        {% endif %}
+        ">
+
+            <h1 class="text-3xl font-bold">
+
+                {{ threat.name }}
+
+            </h1>
+
+            <p class="mt-5 text-gray-500 text-lg">
+
+                {{ threat.description }}
+
+            </p>
+
+            <div class="mt-6">
+
+                <span class="
+                px-5 py-2 rounded-xl text-white
+                {% if threat.severity == 'High' %}
+                    bg-red-500
+                {% else %}
+                    bg-yellow-500
+                {% endif %}
+                ">
+
+                    {{ threat.severity }} Risk
+
+                </span>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
     </div>
 
 </div>
 
-<br>
-
-<a href="/secure">
-    <button>Apply Privacy Mitigations</button>
-</a>
+</div>
 
 </body>
 </html>
