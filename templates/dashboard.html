@@ -32,14 +32,20 @@
             <a href="/threat_matrix" class="block px-4 py-3 rounded-lg hover:bg-orange-50 text-gray-700 font-medium transition">
                 📋 Threat Matrix
             </a>
-            <a href="/gdpr" class="block px-4 py-3 rounded-lg hover:bg-green-50 text-gray-700 font-medium transition">
-                ✅ GDPR Compliance
+            <a href="/dpdp" class="block px-4 py-3 rounded-lg hover:bg-green-50 text-gray-700 font-medium transition">
+                ✅ DPDP Act 2023 Compliance
             </a>
             <a href="/pet" class="block px-4 py-3 rounded-lg hover:bg-purple-50 text-gray-700 font-medium transition">
                 🔐 PET Solutions
             </a>
+            <a href="/patient-profile" class="block px-4 py-3 rounded-lg hover:bg-pink-50 text-gray-700 font-medium transition">
+                👤 Patient Profile
+            </a>
             <a href="/attack" class="block px-4 py-3 rounded-lg hover:bg-red-50 text-gray-700 font-medium transition">
                 🎯 Attack Simulator
+            </a>
+            <a href="/encryption" class="block px-4 py-3 rounded-lg hover:bg-cyan-50 text-gray-700 font-medium transition">
+                🔐 AES-256 Encryption
             </a>
             <a href="/privacy_report" class="block px-4 py-3 rounded-lg hover:bg-indigo-50 text-gray-700 font-medium transition">
                 📄 PDF Report
@@ -61,7 +67,7 @@
             <!-- Header -->
             <div class="mb-8">
                 <h2 class="text-4xl font-bold text-gray-800">Privacy Analysis Dashboard</h2>
-                <p class="text-gray-600 mt-2">Real-time LINDDUN threat modeling and GDPR compliance monitoring</p>
+                <p class="text-gray-600 mt-2">Real-time LINDDUN threat modeling and DPDP Act 2023 compliance monitoring</p>
             </div>
 
             <!-- Overall Privacy Score - Prominent Card -->
@@ -82,14 +88,14 @@
                     </div>
                 </div>
 
-                <!-- GDPR Compliance -->
+                <!-- DPDP Act 2023 Compliance -->
                 <div class="bg-white rounded-2xl shadow-xl p-8 border-l-4 border-green-600">
-                    <p class="text-gray-600 text-sm font-semibold">GDPR COMPLIANCE</p>
+                    <p class="text-gray-600 text-sm font-semibold">DPDP ACT 2023 COMPLIANCE</p>
                     <h3 class="text-4xl font-bold text-green-600 mt-2">
-                        <span id="gdpr-score">{{ gdpr_score }}</span>%
+                        <span id="dpdp-score">{{ dpdp_score }}</span>%
                     </h3>
                     <div class="mt-4 w-full bg-gray-200 rounded-full h-2">
-                        <div id="gdpr-progress" class="bg-green-600 h-2 rounded-full transition-all duration-500" style="width: {{ gdpr_score }}%"></div>
+                        <div id="dpdp-progress" class="bg-green-600 h-2 rounded-full transition-all duration-500" style="width: {{ dpdp_score }}%"></div>
                     </div>
                 </div>
 
@@ -154,10 +160,10 @@
                     <canvas id="threat-chart"></canvas>
                 </div>
 
-                <!-- GDPR Compliance Breakdown -->
-                <div class="bg-white rounded-2xl shadow-xl p-8">
-                    <h3 class="text-xl font-bold text-gray-800 mb-6">GDPR Principles Compliance</h3>
-                    <canvas id="gdpr-chart"></canvas>
+                <!-- DPDP Act 2023 Compliance Breakdown -->
+                <div class="bg-white p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">DPDP Act 2023 Principles Compliance</h3>
+                    <canvas id="dpdp-chart"></canvas>
                 </div>
             </div>
 
@@ -284,7 +290,7 @@ function updateScore(elementId, newValue) {
 }
 
 // Initialize charts
-let threatChartInstance, gdprChartInstance, overallChartInstance;
+let threatChartInstance, dpdpChartInstance, overallChartInstance;
 
 function initCharts() {
     // Overall Privacy Score - Circular
@@ -337,12 +343,12 @@ function initCharts() {
         }
     });
 
-    // GDPR Compliance
-    const gdprCtx = document.getElementById('gdpr-chart').getContext('2d');
-    gdprChartInstance = new Chart(gdprCtx, {
+    // DPDP Act 2023 Compliance
+    const dpdpCtx = document.getElementById('dpdp-chart').getContext('2d');
+    dpdpChartInstance = new Chart(dpdpCtx, {
         type: 'bar',
         data: {
-            labels: ['Transparency', 'Confidentiality', 'Accountability', 'Purpose Limitation', 'Data Minimization', 'User Consent'],
+            labels: ['Lawful Basis', 'Purpose Limitation', 'Data Minimization', 'Accuracy & Storage', 'Security & Integrity', 'Transparency & Notice'],
             datasets: [{
                 label: 'Compliance %',
                 data: [60, 65, 70, 75, 50, 80],

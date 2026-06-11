@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>DPDP Act 2023 Compliance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="bg-[#f5f9ff]">
+
+<div class="max-w-7xl mx-auto py-20 px-10">
+
+    <div class="bg-white p-12 rounded-3xl shadow-2xl mb-12">
+
+        <h1 class="text-6xl font-bold text-blue-600 mb-4">
+            DPDP Act 2023 Compliance Dashboard
+        </h1>
+
+        <p class="text-xl text-gray-600 mb-8">
+            Digital Personal Data Protection Act 2023 (India) - Privacy Compliance Implementation
+        </p>
+
+        <div class="bg-blue-50 p-8 rounded-2xl mb-8">
+            <h2 class="text-3xl font-bold text-blue-600 mb-4">
+                Overall Compliance Score: {{ overall_compliance | round(1) }}/100
+            </h2>
+            <div class="w-full bg-gray-200 rounded-full h-6">
+                <div class="bg-blue-600 h-6 rounded-full" style="width: {{ overall_compliance }}%"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+        {% for principle in principles %}
+
+        <div class="bg-white p-8 rounded-2xl shadow-lg hover:shadow-xl transition">
+
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-2xl font-bold text-gray-800">
+                    {{ principle.name }}
+                </h3>
+                <span class="text-3xl font-bold {% if principle.score >= 75 %}text-green-500{% elif principle.score >= 50 %}text-yellow-500{% elif principle.score >= 25 %}text-orange-500{% else %}text-red-500{% endif %}">
+                    {{ principle.score | round(1) }}%
+                </span>
+            </div>
+
+            <p class="text-gray-600 mb-6">
+                {{ principle.description }}
+            </p>
+
+            <div class="w-full bg-gray-200 rounded-full h-4">
+                <div class="{% if principle.score >= 75 %}bg-green-500{% elif principle.score >= 50 %}bg-yellow-500{% elif principle.score >= 25 %}bg-orange-500{% else %}bg-red-500{% endif %} h-4 rounded-full transition-all" style="width: {{ principle.score }}%"></div>
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="bg-white p-12 rounded-3xl shadow-2xl mt-12">
+
+        <h2 class="text-4xl font-bold text-blue-600 mb-8">
+            DPDP Act 2023 Principles Overview
+        </h2>
+
+        <div class="space-y-6 text-gray-700">
+
+            <div class="border-l-4 border-blue-500 pl-6">
+                <h3 class="text-2xl font-bold text-blue-600 mb-2">Lawful Basis for Processing</h3>
+                <p>Processing must have a lawful basis under DPDP Act 2023. This includes consent, contractual necessity, legal obligations, and other legitimate purposes as defined in the Act.</p>
+            </div>
+
+            <div class="border-l-4 border-green-500 pl-6">
+                <h3 class="text-2xl font-bold text-green-600 mb-2">Purpose Limitation</h3>
+                <p>Personal data can only be processed for the purposes for which it was collected, or compatible purposes as notified to data principals.</p>
+            </div>
+
+            <div class="border-l-4 border-purple-500 pl-6">
+                <h3 class="text-2xl font-bold text-purple-600 mb-2">Data Minimization</h3>
+                <p>Only personal data that is necessary and proportionate to the stated purpose should be collected and processed.</p>
+            </div>
+
+            <div class="border-l-4 border-red-500 pl-6">
+                <h3 class="text-2xl font-bold text-red-600 mb-2">Accuracy & Storage Limitation</h3>
+                <p>Personal data must be accurate, complete, and not misleading. Data should be retained only for as long as necessary for the stated purpose.</p>
+            </div>
+
+            <div class="border-l-4 border-orange-500 pl-6">
+                <h3 class="text-2xl font-bold text-orange-600 mb-2">Security & Integrity</h3>
+                <p>Appropriate technical and organizational measures must be implemented to protect personal data from unauthorized or accidental access, alteration, loss, or destruction.</p>
+            </div>
+
+            <div class="border-l-4 border-indigo-500 pl-6">
+                <h3 class="text-2xl font-bold text-indigo-600 mb-2">Transparency & Notice</h3>
+                <p>Data principals must be informed about data processing practices, their rights, and the information necessary for fair processing as prescribed in DPDP Act 2023.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="bg-white p-12 rounded-3xl shadow-2xl mt-12">
+
+        <h2 class="text-4xl font-bold text-blue-600 mb-8">
+            Key Rights Under DPDP Act 2023
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            <div class="bg-blue-50 p-6 rounded-xl">
+                <h3 class="text-xl font-bold text-blue-600 mb-4">✓ Right to Access</h3>
+                <p class="text-gray-700">Data principals have the right to access their personal data held by organizations.</p>
+            </div>
+
+            <div class="bg-green-50 p-6 rounded-xl">
+                <h3 class="text-xl font-bold text-green-600 mb-4">✓ Right to Correction</h3>
+                <p class="text-gray-700">Inaccurate personal data can be corrected or completed at the request of the data principal.</p>
+            </div>
+
+            <div class="bg-purple-50 p-6 rounded-xl">
+                <h3 class="text-xl font-bold text-purple-600 mb-4">✓ Right to Erasure</h3>
+                <p class="text-gray-700">Personal data can be deleted under certain circumstances as per DPDP Act 2023.</p>
+            </div>
+
+            <div class="bg-orange-50 p-6 rounded-xl">
+                <h3 class="text-xl font-bold text-orange-600 mb-4">✓ Right to Opting Out</h3>
+                <p class="text-gray-700">Data principals can withdraw consent for processing at any time.</p>
+            </div>
+
+            <div class="bg-red-50 p-6 rounded-xl">
+                <h3 class="text-xl font-bold text-red-600 mb-4">✓ Right to Grievance</h3>
+                <p class="text-gray-700">Data principals can file grievances regarding mishandling of their personal data.</p>
+            </div>
+
+            <div class="bg-indigo-50 p-6 rounded-xl">
+                <h3 class="text-xl font-bold text-indigo-600 mb-4">✓ Data Breach Notification</h3>
+                <p class="text-gray-700">Organizations must notify data principals of significant data breaches without undue delay.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

@@ -3,7 +3,7 @@
 
 <head>
 
-    <title>LINDDUN Threat Matrix</title>
+    <title>LINDDUN Threat Matrix - DPDP Act 2023</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -13,23 +13,29 @@
 
 <div class="max-w-7xl mx-auto py-16 px-10">
 
-    <h1 class="text-6xl font-bold text-red-500">
+    <h1 class="text-6xl font-bold text-red-500 mb-2">
 
         LINDDUN Threat Matrix
 
     </h1>
+    
+    <p class="text-xl text-gray-600 mb-8">
+        Mapped to DPDP Act 2023 (India) Privacy Principles and Privacy Enhancing Technologies
+    </p>
 
     <div class="bg-white mt-12 p-10 rounded-3xl shadow-2xl overflow-auto">
 
-        <table class="w-full">
+        <table class="w-full text-sm">
 
             <tr class="border-b text-left bg-gray-100">
 
-                <th class="p-5">DFD Element</th>
-                <th class="p-5">Threat</th>
-                <th class="p-5">Severity</th>
-                <th class="p-5">Impact</th>
-                <th class="p-5">Mitigation</th>
+                <th class="p-4">DFD Element</th>
+                <th class="p-4">Threat</th>
+                <th class="p-4">Severity</th>
+                <th class="p-4">Impact</th>
+                <th class="p-4">DPDP Act Principles</th>
+                <th class="p-4">Privacy Tech Solutions</th>
+                <th class="p-4">Status</th>
 
             </tr>
 
@@ -37,18 +43,22 @@
 
             <tr class="border-b hover:bg-gray-50">
 
-                <td class="p-5">{{ threat.dfd }}</td>
+                <td class="p-4 font-semibold">{{ threat.dfd }}</td>
 
-                <td class="p-5">{{ threat.threat }}</td>
+                <td class="p-4 font-semibold">{{ threat.threat }}</td>
 
-                <td class="p-5">
+                <td class="p-4">
 
                     <span class="
-                    px-4 py-2 rounded-xl text-white
-                    {% if threat.severity == 'High' %}
+                    px-3 py-1 rounded-lg text-white text-xs font-bold
+                    {% if threat.severity == 'Critical' %}
+                        bg-red-600
+                    {% elif threat.severity == 'High' %}
                         bg-red-500
-                    {% else %}
+                    {% elif threat.severity == 'Medium' %}
                         bg-yellow-500
+                    {% else %}
+                        bg-green-500
                     {% endif %}
                     ">
 
@@ -58,9 +68,38 @@
 
                 </td>
 
-                <td class="p-5">{{ threat.impact }}</td>
+                <td class="p-4">{{ threat.impact }}</td>
 
-                <td class="p-5">{{ threat.mitigation }}</td>
+                <td class="p-4 text-gray-700">
+                    <div class="text-xs space-y-1">
+                        {% for principle in threat.dpdp_principles.split(', ') %}
+                            <span class="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded">{{ principle }}</span>
+                        {% endfor %}
+                    </div>
+                </td>
+
+                <td class="p-4 text-gray-700">
+                    <div class="text-xs space-y-1">
+                        {% for pet in threat.pets.split(', ') %}
+                            <span class="inline-block bg-green-100 text-green-800 px-2 py-1 rounded">{{ pet }}</span>
+                        {% endfor %}
+                    </div>
+                </td>
+
+                <td class="p-4">
+                    <span class="
+                    px-3 py-1 rounded-lg text-white text-xs font-semibold
+                    {% if threat.mitigation_status == 'Active' %}
+                        bg-green-500
+                    {% else %}
+                        bg-gray-400
+                    {% endif %}
+                    ">
+
+                        {{ threat.mitigation_status }}
+
+                    </span>
+                </td>
 
             </tr>
 
@@ -68,6 +107,36 @@
 
         </table>
 
+    </div>
+
+    <div class="mt-12 bg-blue-50 p-8 rounded-2xl">
+        <h2 class="text-2xl font-bold text-blue-600 mb-4">DPDP Act 2023 Principles Reference</h2>
+        <div class="grid grid-cols-2 gap-6 text-gray-700">
+            <div>
+                <h3 class="font-bold text-blue-600 mb-2">Lawful Basis</h3>
+                <p class="text-sm">Data processing must have a legal basis</p>
+            </div>
+            <div>
+                <h3 class="font-bold text-blue-600 mb-2">Purpose Limitation</h3>
+                <p class="text-sm">Data used only for stated purposes</p>
+            </div>
+            <div>
+                <h3 class="font-bold text-blue-600 mb-2">Data Minimization</h3>
+                <p class="text-sm">Only necessary data collected</p>
+            </div>
+            <div>
+                <h3 class="font-bold text-blue-600 mb-2">Accuracy & Storage</h3>
+                <p class="text-sm">Accurate data with retention limits</p>
+            </div>
+            <div>
+                <h3 class="font-bold text-blue-600 mb-2">Security & Integrity</h3>
+                <p class="text-sm">Adequate security measures</p>
+            </div>
+            <div>
+                <h3 class="font-bold text-blue-600 mb-2">Transparency & Notice</h3>
+                <p class="text-sm">Users informed about practices</p>
+            </div>
+        </div>
     </div>
 
 </div>

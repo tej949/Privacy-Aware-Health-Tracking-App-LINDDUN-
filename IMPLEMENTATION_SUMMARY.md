@@ -20,13 +20,13 @@ A sophisticated real-time privacy analysis engine that:
   - Unawareness: User lack of awareness
   - Non-Compliance: Regulatory violations
 
-- **Maps to GDPR principles**:
-  - Transparency
-  - Confidentiality
-  - Accountability
+- **Maps to DPDP Act 2023 (India) principles**:
+  - Lawful Basis for Processing
   - Purpose Limitation
   - Data Minimization
-  - User Consent
+  - Accuracy & Storage Limitation
+  - Security & Integrity
+  - Transparency & Notice
 
 - **Recommends Privacy Enhancing Technologies (PETs)**:
   - Encryption (AES-256)
@@ -73,7 +73,7 @@ New models:
 No more hardcoded scores! Dashboard now shows:
 - **Overall Privacy Score** (0-100): Calculated from all LINDDUN threats
 - **Individual LINDDUN Threat Scores**: Linkability, Identifiability, Disclosure, Detectability, etc.
-- **GDPR Compliance Score**: Based on principle adherence
+- **DPDP Act 2023 Compliance Score**: Based on principle adherence (India)
 - **Real-time Updates**: Scores change as mitigations are enabled/disabled
 
 Score Logic Examples:
@@ -88,7 +88,7 @@ Score Logic Examples:
 Modern, interactive dashboard featuring:
 - **Animated Privacy Scores** with circular charts
 - **LINDDUN Threat Radar Chart**: Visual representation of all threats
-- **GDPR Compliance Breakdown**: Bar chart by principle
+- **DPDP Act 2023 Compliance Breakdown**: Bar chart by principle
 - **Live Mitigation Controls** (6 toggles):
   - Encryption
   - Pseudonymization
@@ -135,7 +135,7 @@ Generated dynamically with columns:
 - LINDDUN Threat
 - Severity (Critical/High/Medium/Low)
 - Impact Description
-- GDPR Principles Affected
+- DPDP Act 2023 Principles Affected
 - PET Recommendations
 - Mitigation Status (Active/Inactive)
 
@@ -159,7 +159,7 @@ Educational attack demonstrations with **5 realistic scenarios**:
 
 4. **📋 Consent Bypass**
    - Impact: Non-Compliance +70%, Unawareness +60%
-   - Timeline: Hide terms → Disable consent → Enable tracking → GDPR violation
+   - Timeline: Hide terms → Disable consent → Enable tracking → DPDP Act 2023 violation
    - Mitigations: Explicit Consent, Transparency, Audit Trail
 
 5. **👁️ Behavioral Tracking**
@@ -173,7 +173,7 @@ Backend APIs that power real-time functionality:
 ```
 GET  /api/privacy-score          → Current privacy scores
 GET  /api/threats                → List of LINDDUN threats
-GET  /api/gdpr-compliance        → GDPR principle scores
+GET  /api/dpdp-compliance        → DPDP Act 2023 principle scores
 GET  /api/mitigations            → Current mitigation status
 POST /api/mitigations            → Toggle mitigations
 POST /api/simulate-attack        → Run attack simulation
@@ -195,7 +195,7 @@ Implemented enterprise-grade security:
 ### 10. **PDF Report Generation**
 Comprehensive downloadable reports with:
 - Overall Privacy Assessment (all LINDDUN scores)
-- GDPR Compliance Status (all 6 principles)
+- DPDP Act 2023 Compliance Status (all 6 principles)
 - Identified Threats (top 10)
 - Generated using ReportLab
 
@@ -255,7 +255,7 @@ threats = privacy_engine.analyze_linddun_threats(user_data)
 #   'dfd_component': 'Health Database',
 #   'impact': 'Unauthorized data leakage',
 #   'pets': ['Encryption', 'Access Control'],
-#   'gdpr_principles': ['Confidentiality', 'Accountability']
+#   'dpdp_principles': ['Security & Integrity', 'Accountability']
 # }
 ```
 
@@ -325,7 +325,7 @@ Route → @login_required → Check session → @admin_required → Execute
 This platform now demonstrates:
 
 1. **Privacy Impact Analysis**: Show customers real threat metrics
-2. **Compliance Dashboard**: Track GDPR adherence in real-time
+2. **Compliance Dashboard**: Track DPDP Act 2023 adherence in real-time
 3. **Risk Assessment**: Quantify privacy risks automatically
 4. **Mitigation Effectiveness**: Measure security control impact
 5. **Attack Simulation**: Train security teams on real threats
@@ -338,7 +338,7 @@ This platform now demonstrates:
 Each threat is modeled with:
 - **Score Calculation**: Based on data fields and settings
 - **DFD Mapping**: Which system components are affected
-- **GDPR Links**: Which compliance principles apply
+- **DPDP Links**: Which DPDP Act 2023 compliance principles apply
 - **PET Solutions**: What technologies mitigate this threat
 - **Real Impact**: Quantified risk level
 
@@ -427,7 +427,7 @@ All code is heavily commented:
   - `dfd.html`: Interactive data flow diagram
   - `attack_simulation.html`: Attack scenarios
   - `threat_matrix.html`: Dynamic threat matrix
-  - `gdpr.html`: GDPR compliance tracking
+  - `dpdp.html`: DPDP Act 2023 compliance tracking
 
 ---
 
@@ -435,7 +435,7 @@ All code is heavily commented:
 
 ✅ Real-time privacy threat modeling platform
 ✅ Live LINDDUN threat scoring
-✅ GDPR compliance tracking
+✅ DPDP Act 2023 compliance tracking
 ✅ Interactive DFD visualization
 ✅ Attack simulation for education
 ✅ Professional enterprise UI
@@ -454,7 +454,7 @@ All code is heavily commented:
 - **DFD Diagram**: Interactive data flows and trust boundaries
 - **Threat Analysis**: LINDDUN threats with mitigation options
 - **Attack Simulator**: Educational privacy attack demonstrations
-- **GDPR Compliance**: Principle adherence tracking
+- **DPDP Act 2023 Compliance**: Principle adherence tracking (India)
 - **Admin Panel**: User management and statistics
 
 ---

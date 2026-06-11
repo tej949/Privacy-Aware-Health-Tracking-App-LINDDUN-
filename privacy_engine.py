@@ -22,13 +22,13 @@ class PrivacyEngine:
             'non_compliance': 0.08
         }
         
-        self.gdpr_principles = {
-            'transparency': 0.15,
-            'data_minimization': 0.20,
+        self.dpdp_principles = {
+            'lawful_basis': 0.15,
             'purpose_limitation': 0.15,
-            'confidentiality': 0.25,
-            'user_consent': 0.15,
-            'right_to_erasure': 0.10
+            'data_minimization': 0.20,
+            'accuracy_storage': 0.12,
+            'security_integrity': 0.25,
+            'transparency_notice': 0.13
         }
     
     def calculate_privacy_score(self, user_data: Dict) -> Dict:
@@ -239,29 +239,29 @@ class PrivacyEngine:
     
     def _calculate_non_compliance(self, user_data: Dict) -> float:
         """
-        NON-COMPLIANCE: Non-compliance with GDPR/privacy regulations
-        Risk if: missing consent, no data minimization, excessive retention
+        NON-COMPLIANCE: Non-compliance with DPDP Act 2023 (India's Digital Personal Data Protection Act)
+        Risk if: missing consent, no data minimization, excessive retention, no security measures
         """
         risk = 0
         
-        # Missing consent
+        # Missing consent (violation of DPDP Act lawful basis requirement)
         if not user_data.get('consent_given'):
             risk += 40
         
-        # Excessive data collection
+        # Excessive data collection (violation of data minimization)
         health_fields = ['heart_rate', 'steps', 'calories', 'sleep_hours']
         if sum(1 for f in health_fields if user_data.get(f)) > 3:
             risk += 20
         
-        # No data retention policy
+        # No data retention policy (violation of storage limitation)
         if not user_data.get('data_retention_period'):
             risk += 25
         
-        # No right to erasure mechanism
+        # No right to erasure mechanism (violation of individual rights under DPDP Act)
         if not user_data.get('right_to_erasure_enabled'):
             risk += 20
         
-        # Admin has unrestricted access
+        # Admin has unrestricted access (violates accountability requirement)
         if user_data.get('admin_unrestricted_access'):
             risk += 15
         
@@ -321,7 +321,7 @@ class PrivacyEngine:
             },
             'non_compliance': {
                 'title': 'Non-Compliance',
-                'description': 'Non-compliance with GDPR/privacy regulations',
+                'description': 'Non-compliance with DPDP Act 2023 (India)/privacy regulations',
                 'dfd_component': 'Health Database',
                 'impact': 'Legal and regulatory violations'
             }
@@ -343,7 +343,7 @@ class PrivacyEngine:
                 'dfd_component': info.get('dfd_component', ''),
                 'impact': info.get('impact', ''),
                 'pets': self._recommend_pets_for_threat(threat_type),
-                'gdpr_principles': self._get_related_gdpr_principles(threat_type)
+                'dpdp_principles': self._get_related_dpdp_principles(threat_type)
             })
         
         return sorted(threats, key=lambda x: x['score'], reverse=True)
@@ -372,48 +372,32 @@ class PrivacyEngine:
         }
         return pet_map.get(threat_type, [])
     
-    def _get_related_gdpr_principles(self, threat_type: str) -> List[str]:
-        """Get GDPR principles related to threat"""
-        gdpr_map = {
+    def _get_related_dpdp_principles(self, threat_type: str) -> List[str]:
+        """Get DPDP Act 2023 principles related to threat"""
+        dpdp_map = {
             'linkability': ['Purpose Limitation', 'Data Minimization'],
-            'identifiability': ['Confidentiality', 'Data Minimization'],
-            'non_repudiation': ['Accountability', 'Transparency'],
-            'detectability': ['Data Minimization', 'Confidentiality'],
-            'disclosure': ['Confidentiality', 'Accountability'],
-            'unawareness': ['Transparency', 'User Consent'],
-            'non_compliance': ['Accountability', 'User Consent', 'Data Minimization']
+            'identifiability': ['Security & Integrity', 'Data Minimization'],
+            'non_repudiation': ['Accountability', 'Transparency & Notice'],
+            'detectability': ['Data Minimization', 'Security & Integrity'],
+            'disclosure': ['Security & Integrity', 'Accountability'],
+            'unawareness': ['Transparency & Notice', 'Lawful Basis'],
+            'non_compliance': ['Accountability', 'Lawful Basis', 'Data Minimization']
         }
-        return gdpr_map.get(threat_type, [])
+        return dpdp_map.get(threat_type, [])
     
-    def map_gdpr_compliance(self, user_data: Dict, mitigations_enabled: Dict) -> Dict:
+    def map_dpdp_compliance(self, user_data: Dict, mitigations_enabled: Dict) -> Dict:
         """
-        Calculate GDPR compliance based on data and mitigations
+        Calculate DPDP Act 2023 (India's Digital Personal Data Protection Act) compliance based on data and mitigations
         """
         compliance = {}
         
-        # Transparency
-        transparency_score = 50
-        if user_data.get('privacy_policy_accepted'):
-            transparency_score += 25
+        # Lawful Basis for Processing
+        lawful_basis_score = 40
         if user_data.get('consent_given'):
-            transparency_score += 25
-        compliance['transparency'] = min(100, transparency_score)
-        
-        # Confidentiality
-        confidentiality_score = 30
-        if user_data.get('encryption_enabled'):
-            confidentiality_score += 40
-        if user_data.get('access_control_enabled'):
-            confidentiality_score += 30
-        compliance['confidentiality'] = min(100, confidentiality_score)
-        
-        # Accountability
-        accountability_score = 40
-        if user_data.get('activity_logs'):
-            accountability_score += 30
-        if user_data.get('admin_logs'):
-            accountability_score += 30
-        compliance['accountability'] = min(100, accountability_score)
+            lawful_basis_score += 30
+        if user_data.get('privacy_policy_accepted'):
+            lawful_basis_score += 30
+        compliance['lawful_basis'] = min(100, lawful_basis_score)
         
         # Purpose Limitation
         purpose_score = 50
@@ -421,26 +405,51 @@ class PrivacyEngine:
             purpose_score += 50
         compliance['purpose_limitation'] = min(100, purpose_score)
         
-        # Data Minimization
+        # Data Minimization (Critical under DPDP Act)
         minimization_score = 40
         health_fields = ['heart_rate', 'steps', 'calories', 'sleep_hours']
         fields_collected = sum(1 for f in health_fields if user_data.get(f))
         minimization_score += (4 - fields_collected) * 15  # Fewer fields = higher score
         if user_data.get('data_minimization_enabled'):
-            minimization_score += 30
+            minimization_score += 35
         compliance['data_minimization'] = min(100, minimization_score)
         
-        # User Consent
-        consent_score = 0
-        if user_data.get('consent_given'):
-            consent_score += 100
-        compliance['user_consent'] = consent_score
+        # Accuracy and Storage Limitation
+        accuracy_score = 50
+        if user_data.get('data_retention_period'):
+            accuracy_score += 25
+        if user_data.get('right_to_erasure_enabled'):
+            accuracy_score += 25
+        compliance['accuracy_storage'] = min(100, accuracy_score)
         
-        # Calculate overall GDPR compliance
+        # Security and Integrity (Strong requirement under DPDP Act)
+        security_score = 35
+        if user_data.get('encryption_enabled'):
+            security_score += 35
+        if user_data.get('access_control_enabled'):
+            security_score += 20
+        if user_data.get('password_hashed'):
+            security_score += 10
+        compliance['security_integrity'] = min(100, security_score)
+        
+        # Transparency and Notice
+        transparency_score = 45
+        if user_data.get('privacy_policy_accepted'):
+            transparency_score += 30
+        if user_data.get('user_aware_of_tracking'):
+            transparency_score += 25
+        compliance['transparency_notice'] = min(100, transparency_score)
+        
+        # Calculate overall DPDP Act 2023 compliance
         overall = sum(compliance.values()) / len(compliance)
         compliance['overall_compliance'] = round(overall, 2)
         
         return compliance
+    
+    # Maintain backward compatibility
+    def map_gdpr_compliance(self, user_data: Dict, mitigations_enabled: Dict) -> Dict:
+        """Legacy method - redirects to DPDP compliance"""
+        return self.map_dpdp_compliance(user_data, mitigations_enabled)
     
     def recommend_pets(self, user_data: Dict) -> List[Dict]:
         """

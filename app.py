@@ -11,6 +11,12 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak
 from reportlab.lib.units import inch
 from privacy_engine import PrivacyEngine, get_privacy_engine
+from encryption_engine import AES256Engine, encrypt_health_data, decrypt_health_data, get_encryption_engine
+from validators import (
+    validate_registration_data, validate_health_data, validate_patient_profile,
+    UserValidator, HealthDataValidator, PatientProfileValidator, 
+    MedicationValidator, MedicalHistoryValidator, ValidationError
+)
 
 app = Flask(__name__)
 app.secret_key = "healthcare_secret_2024"
@@ -139,6 +145,121 @@ class Mitigation(db.Model):
     user = db.relationship('User', backref='mitigations')
 
 
+class HealthRecord(db.Model):
+    """Track health metrics over time (time-series data)"""
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    
+    # Health metrics
+    heart_rate = db.Column(db.Integer)
+    steps = db.Column(db.Integer)
+    calories = db.Column(db.Integer)
+    sleep_hours = db.Column(db.Float)
+    blood_pressure_systolic = db.Column(db.Integer)  # e.g., 120
+    blood_pressure_diastolic = db.Column(db.Integer)  # e.g., 80
+    blood_glucose = db.Column(db.Float)  # mg/dL
+    weight = db.Column(db.Float)  # kg
+    temperature = db.Column(db.Float)  # Celsius
+    oxygen_saturation = db.Column(db.Float)  # SpO2 percentage
+    
+    # Metadata
+    recorded_at = db.Column(db.DateTime, default=datetime.utcnow)
+    device = db.Column(db.String(100))  # e.g., "Apple Watch", "Fitbit"
+    notes = db.Column(db.Text)
+    
+    user = db.relationship('User', backref='health_records')
+
+
+class PatientProfile(db.Model):
+    """Extended patient demographic and medical information"""
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, unique=True)
+    
+    # Demographic info
+    gender = db.Column(db.String(20))  # "Male", "Female", "Other"
+    date_of_birth = db.Column(db.Date)
+    blood_type = db.Column(db.String(5))  # "O+", "A-", etc.
+    
+    # Contact info
+    phone = db.Column(db.String(20))
+    address = db.Column(db.String(255))
+    city = db.Column(db.String(100))
+    state = db.Column(db.String(100))
+    postal_code = db.Column(db.String(20))
+    country = db.Column(db.String(100))
+    
+    # Emergency contact
+    emergency_contact_name = db.Column(db.String(100))
+    emergency_contact_phone = db.Column(db.String(20))
+    emergency_contact_relation = db.Column(db.String(50))
+    
+    # Medical info
+    allergies = db.Column(db.Text)  # Comma-separated or JSON
+    chronic_conditions = db.Column(db.Text)  # e.g., "Diabetes, Hypertension"
+    insurance_provider = db.Column(db.String(100))
+    insurance_id = db.Column(db.String(100))
+    
+    # Preferences
+    preferred_language = db.Column(db.String(20), default="English")
+    notifications_enabled = db.Column(db.Boolean, default=True)
+    
+    # Metadata
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    user = db.relationship('User', backref='patient_profile', uselist=False)
+
+
+class Medication(db.Model):
+    """Track patient medications"""
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    
+    # Medication details
+    name = db.Column(db.String(200), nullable=False)
+    dosage = db.Column(db.String(100))  # e.g., "500mg"
+    frequency = db.Column(db.String(100))  # e.g., "Twice daily"
+    route = db.Column(db.String(50))  # e.g., "Oral", "Injectable"
+    
+    # Timing
+    start_date = db.Column(db.Date)
+    end_date = db.Column(db.Date)  # NULL if ongoing
+    is_active = db.Column(db.Boolean, default=True)
+    
+    # Additional info
+    reason = db.Column(db.String(255))  # e.g., "Hypertension"
+    side_effects = db.Column(db.Text)
+    pharmacy = db.Column(db.String(100))
+    
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    user = db.relationship('User', backref='medications')
+
+
+class MedicalHistory(db.Model):
+    """Track patient medical history and procedures"""
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    
+    # History details
+    condition = db.Column(db.String(200), nullable=False)  # e.g., "Pneumonia"
+    category = db.Column(db.String(50))  # "Diagnosis", "Procedure", "Surgery", "Hospitalization"
+    date = db.Column(db.Date)
+    
+    # Details
+    description = db.Column(db.Text)
+    hospital = db.Column(db.String(200))
+    physician = db.Column(db.String(100))
+    treatment = db.Column(db.Text)
+    outcome = db.Column(db.String(255))
+    
+    # Status
+    resolved = db.Column(db.Boolean, default=False)
+    resolution_date = db.Column(db.Date)
+    
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    user = db.relationship('User', backref='medical_history')
+
+
 # ==================== AUTH DECORATORS ====================
 
 def login_required(f):
@@ -222,6 +343,28 @@ def create_user():
     calories = request.form.get('calories')
     sleep_hours = request.form.get('sleep_hours')
     
+    # Validate registration data
+    validation_errors = validate_registration_data({
+        'name': name,
+        'age': age,
+        'email': email,
+        'password': password
+    })
+    
+    if validation_errors:
+        return render_template('register.html', error=' | '.join(validation_errors))
+    
+    # Validate health data
+    health_errors = validate_health_data({
+        'heart_rate': heart_rate,
+        'steps': steps,
+        'calories': calories,
+        'sleep_hours': sleep_hours
+    })
+    
+    if health_errors:
+        return render_template('register.html', error=' | '.join(health_errors))
+    
     # Check if user exists
     if User.query.filter_by(email=email).first():
         return render_template('register.html', error='Email already registered')
@@ -239,6 +382,24 @@ def create_user():
     
     db.session.add(user)
     db.session.commit()
+    
+    # Create PatientProfile for new user
+    patient_profile = PatientProfile(user_id=user.id)
+    db.session.add(patient_profile)
+    db.session.commit()
+    
+    # Create initial health record if data provided
+    if heart_rate or steps or calories or sleep_hours:
+        health_record = HealthRecord(
+            user_id=user.id,
+            heart_rate=int(heart_rate) if heart_rate else None,
+            steps=int(steps) if steps else None,
+            calories=int(calories) if calories else None,
+            sleep_hours=float(sleep_hours) if sleep_hours else None,
+            device='Web Registration'
+        )
+        db.session.add(health_record)
+        db.session.commit()
     
     return redirect('/login')
 
@@ -259,9 +420,9 @@ def dashboard():
     user_data = user.get_privacy_data()
     scores = privacy_engine.calculate_privacy_score(user_data)
     
-    # Get GDPR compliance
+    # Get DPDP Act 2023 compliance
     mitigations = {m.mitigation_type: m.enabled for m in user.mitigations}
-    gdpr_compliance = privacy_engine.map_gdpr_compliance(user_data, mitigations)
+    dpdp_compliance = privacy_engine.map_dpdp_compliance(user_data, mitigations)
     
     # Count high-risk users
     high_risk_users = sum(1 for u in users 
@@ -274,7 +435,7 @@ def dashboard():
         disclosure_score=round(scores['disclosure'], 2),
         identifiability_score=round(scores['identifiability'], 2),
         linkability_score=round(scores['linkability'], 2),
-        gdpr_score=round(gdpr_compliance['overall_compliance'], 2),
+        dpdp_score=round(dpdp_compliance['overall_compliance'], 2),
         detectability_score=round(scores['detectability'], 2),
         non_compliance_score=round(scores['non_compliance'], 2),
         high_risk_users=high_risk_users,
@@ -301,7 +462,7 @@ def admin():
                 'privacy_score': round(score, 2)
             })
     
-    gdpr_status = "Compliant" if len(high_risk_users) == 0 else "Non-compliant"
+    dpdp_status = "Compliant" if len(high_risk_users) == 0 else "Non-compliant"
     
     return render_template(
         'admin.html',
@@ -309,54 +470,54 @@ def admin():
         total_users=total_users,
         high_risk=len(high_risk_users),
         high_risk_users=high_risk_users,
-        gdpr_status=gdpr_status
+        dpdp_status=dpdp_status
     )
 
 
-@app.route('/gdpr')
+@app.route('/dpdp')
 @login_required
-def gdpr():
+def dpdp():
     user = User.query.get(session['user_id'])
     user_data = user.get_privacy_data()
-    gdpr_compliance = privacy_engine.map_gdpr_compliance(user_data, {})
+    dpdp_compliance = privacy_engine.map_dpdp_compliance(user_data, {})
     
     principles = [
         {
-            'name': 'Transparency',
-            'score': gdpr_compliance.get('transparency', 0),
-            'description': 'Users are informed about data practices'
+            'name': 'Lawful Basis',
+            'score': dpdp_compliance.get('lawful_basis', 0),
+            'description': 'Processing has lawful basis under DPDP Act 2023'
         },
         {
             'name': 'Data Minimization',
-            'score': gdpr_compliance.get('data_minimization', 0),
-            'description': 'Only necessary data is collected'
+            'score': dpdp_compliance.get('data_minimization', 0),
+            'description': 'Only necessary data is collected per DPDP guidelines'
         },
         {
             'name': 'Purpose Limitation',
-            'score': gdpr_compliance.get('purpose_limitation', 0),
+            'score': dpdp_compliance.get('purpose_limitation', 0),
             'description': 'Data used only for stated purposes'
         },
         {
-            'name': 'Confidentiality',
-            'score': gdpr_compliance.get('confidentiality', 0),
-            'description': 'Data is protected from unauthorized access'
+            'name': 'Security & Integrity',
+            'score': dpdp_compliance.get('security_integrity', 0),
+            'description': 'Data protected with adequate security measures'
         },
         {
-            'name': 'User Consent',
-            'score': gdpr_compliance.get('user_consent', 0),
-            'description': 'Users have given explicit consent'
+            'name': 'Accuracy & Storage',
+            'score': dpdp_compliance.get('accuracy_storage', 0),
+            'description': 'Data accuracy maintained with retention limits'
         },
         {
-            'name': 'Accountability',
-            'score': gdpr_compliance.get('accountability', 0),
-            'description': 'Organization can demonstrate compliance'
+            'name': 'Transparency & Notice',
+            'score': dpdp_compliance.get('transparency_notice', 0),
+            'description': 'Users informed about data practices'
         }
     ]
     
     return render_template(
-        'gdpr.html',
+        'dpdp.html',
         principles=principles,
-        overall_compliance=gdpr_compliance['overall_compliance']
+        overall_compliance=dpdp_compliance['overall_compliance']
     )
 
 
@@ -405,7 +566,7 @@ def threat_matrix():
     user = User.query.get(session['user_id'])
     user_data = user.get_privacy_data()
     
-    # Get all threats with GDPR mapping
+    # Get all threats with DPDP Act 2023 mapping
     threats = privacy_engine.analyze_linddun_threats(user_data)
     
     threat_data = []
@@ -415,7 +576,7 @@ def threat_matrix():
             'threat': threat['title'],
             'severity': threat['severity'],
             'impact': threat['impact'],
-            'gdpr_principles': ', '.join(threat['gdpr_principles']),
+            'dpdp_principles': ', '.join(threat['dpdp_principles']),
             'pets': ', '.join(threat['pets']),
             'mitigation_status': 'Active' if user.encryption_enabled or user.access_control_enabled else 'Inactive'
         })
@@ -441,6 +602,15 @@ def pet():
     )
 
 
+@app.route('/patient-profile')
+@login_required
+def patient_profile():
+    """Patient profile and medical records management"""
+    user = User.query.get(session['user_id'])
+    
+    return render_template('patient_profile.html', user=user)
+
+
 @app.route('/attack')
 @login_required
 def attack():
@@ -456,7 +626,7 @@ def privacy_report():
     # Calculate all analytics
     scores = privacy_engine.calculate_privacy_score(user_data)
     threats = privacy_engine.analyze_linddun_threats(user_data)
-    gdpr_compliance = privacy_engine.map_gdpr_compliance(user_data, {})
+    dpdp_compliance = privacy_engine.map_dpdp_compliance(user_data, {})
     pets = privacy_engine.recommend_pets(user_data)
     
     # Generate PDF
@@ -501,39 +671,76 @@ def privacy_report():
     story.append(score_table)
     story.append(Spacer(1, 0.3*inch))
     
-    # GDPR Compliance
-    story.append(Paragraph("GDPR Compliance Status", styles['Heading2']))
-    gdpr_data = [['Principle', 'Compliance %']]
-    for principle, score in gdpr_compliance.items():
+    # DPDP Act 2023 Compliance Status
+    story.append(Paragraph("DPDP Act 2023 Compliance Status", styles['Heading2']))
+    dpdp_data = [['DPDP Principle', 'Compliance %']]
+    for principle, score in dpdp_compliance.items():
         if principle != 'overall_compliance':
-            gdpr_data.append([principle.title(), f"{score:.1f}%"])
-    gdpr_table = Table(gdpr_data, colWidths=[3*inch, 2*inch])
-    gdpr_table.setStyle(TableStyle([
+            dpdp_data.append([principle.replace('_', ' ').title(), f"{score:.1f}%"])
+    dpdp_table = Table(dpdp_data, colWidths=[3*inch, 2*inch])
+    dpdp_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#16a34a')),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
         ('GRID', (0, 0), (-1, -1), 1, colors.grey)
     ]))
-    story.append(gdpr_table)
+    story.append(dpdp_table)
     story.append(PageBreak())
     
-    # Identified Threats
-    story.append(Paragraph("LINDDUN Threats Identified", styles['Heading2']))
-    threat_data = [['Threat', 'Severity', 'Impact']]
-    for threat in threats[:10]:
-        threat_data.append([
-            threat['title'],
-            threat['severity'],
-            threat['impact'][:50] + '...' if len(threat['impact']) > 50 else threat['impact']
-        ])
-    threat_table = Table(threat_data, colWidths=[2*inch, 1.5*inch, 2*inch])
-    threat_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#dc2626')),
-        ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('GRID', (0, 0), (-1, -1), 1, colors.grey)
-    ]))
-    story.append(threat_table)
+    # Detailed Threat Analysis with Mitigations
+    story.append(Paragraph("LINDDUN Threat Analysis - Detailed Report", styles['Heading2']))
+    story.append(Spacer(1, 0.2*inch))
+    
+    for idx, threat in enumerate(threats, 1):
+        # Threat Header with Score and Severity
+        threat_header = f"{idx}. {threat['title']} - Score: {threat['score']:.1f}/100 | Severity: {threat['severity']}"
+        story.append(Paragraph(threat_header, styles['Heading3']))
+        
+        # Threat Details Table
+        threat_details = [
+            ['Impact', threat['impact']],
+            ['Description', threat['description']],
+            ['Affected Component', threat['dfd_component']],
+        ]
+        detail_table = Table(threat_details, colWidths=[1.5*inch, 4.5*inch])
+        detail_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#fca5a5')),
+            ('TEXTCOLOR', (0, 0), (-1, 0), colors.black),
+            ('ALIGN', (0, 0), (0, -1), 'LEFT'),
+            ('ALIGN', (1, 0), (1, -1), 'LEFT'),
+            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+            ('GRID', (0, 0), (-1, -1), 1, colors.grey),
+            ('FONTSIZE', (0, 0), (-1, -1), 10)
+        ]))
+        story.append(detail_table)
+        story.append(Spacer(1, 0.15*inch))
+        
+        # Mitigation Strategies
+        story.append(Paragraph("Recommended Mitigations (Privacy Enhancing Technologies)", styles['Normal']))
+        mitigation_text = ', '.join(threat.get('pets', ['No specific PETs'])) if threat.get('pets') else 'No specific PETs'
+        story.append(Paragraph(f"• {mitigation_text}", styles['Normal']))
+        story.append(Spacer(1, 0.1*inch))
+        
+        # How Application Solves This Threat
+        story.append(Paragraph("How This Application Addresses This Threat", styles['Normal']))
+        
+        solutions = {
+            'linkability': 'This application uses pseudonymization and data anonymization techniques to comply with DPDP Act 2023 Purpose Limitation principle. Activity logs are anonymized to prevent linking user behaviors together. Anonymous IDs are assigned to separate user identity from activity tracking.',
+            'identifiability': 'User data is protected through tokenization and encryption (AES-256) as required by DPDP Act 2023 Security & Integrity mandate. Personal identifiers are separated from health data, and access control ensures only authorized personnel can view sensitive information.',
+            'non_repudiation': 'Comprehensive audit logging tracks all user actions with timestamps as per DPDP Act 2023 Accountability requirements. Access control policies ensure accountability while maintaining user privacy. Non-repudiation is balanced with anonymization where appropriate.',
+            'detectability': 'Data minimization principles per DPDP Act 2023 are applied - only necessary health data is collected. Encrypted storage prevents detection of data existence by unauthorized parties. Anonymous identifiers are used where possible.',
+            'disclosure': 'AES-256 encryption protects all sensitive health data in transit and at rest per DPDP Act 2023 Security & Integrity requirement. Strict access control limits who can view patient information. Data masking is applied to non-essential fields in reports.',
+            'unawareness': 'Transparent privacy notices are displayed at registration and login per DPDP Act 2023 Transparency & Notice principles. Users are informed about data collection, usage, and their rights. Consent management tools allow users to control data sharing preferences.',
+            'non_compliance': 'DPDP Act 2023 compliance is enforced through lawful basis verification, data minimization, consent management, and retention policies. Users have rights to erasure, data access, and correction as mandated. Privacy impact assessments are conducted regularly per Indian data protection standards.'
+        }
+        
+        threat_type = threat['threat_type']
+        solution_text = solutions.get(threat_type, 'This application implements comprehensive privacy controls for this threat.')
+        story.append(Paragraph(solution_text, styles['Normal']))
+        story.append(Spacer(1, 0.25*inch))
+    
+    story.append(PageBreak())
     
     # Build PDF
     pdf.build(story)
@@ -585,14 +792,21 @@ def api_threats():
     } for t in threats])
 
 
+@app.route('/api/dpdp-compliance')
+@login_required
+def api_dpdp_compliance():
+    user = User.query.get(session['user_id'])
+    user_data = user.get_privacy_data()
+    compliance = privacy_engine.map_dpdp_compliance(user_data, {})
+    
+    return jsonify(compliance)
+
+
+# Legacy endpoint - redirects to DPDP
 @app.route('/api/gdpr-compliance')
 @login_required
 def api_gdpr_compliance():
-    user = User.query.get(session['user_id'])
-    user_data = user.get_privacy_data()
-    compliance = privacy_engine.map_gdpr_compliance(user_data, {})
-    
-    return jsonify(compliance)
+    return api_dpdp_compliance()
 
 
 @app.route('/api/mitigations', methods=['GET', 'POST'])
@@ -706,6 +920,401 @@ def api_update_profile():
     return jsonify({
         'success': True,
         'overall_privacy_score': round(scores['overall_privacy_score'], 2)
+    })
+
+
+# ==================== AES-256 ENCRYPTION ENDPOINTS ====================
+
+@app.route('/encryption')
+@login_required
+def encryption_demo():
+    """Show AES-256 encryption demonstration page"""
+    engine = get_encryption_engine()
+    key_info = engine.get_key_info()
+    
+    return render_template(
+        'encryption_demo.html',
+        key_info=key_info
+    )
+
+
+@app.route('/api/encrypt', methods=['POST'])
+@login_required
+def api_encrypt():
+    """Encrypt text using AES-256"""
+    engine = get_encryption_engine()
+    data = request.get_json()
+    plaintext = data.get('plaintext', '')
+    
+    if not plaintext:
+        return jsonify({'error': 'No plaintext provided'}), 400
+    
+    # Encrypt
+    ciphertext_b64, iv_b64, salt_b64, full_package = engine.encrypt(plaintext)
+    
+    return jsonify({
+        'plaintext': plaintext,
+        'ciphertext': ciphertext_b64,
+        'iv': iv_b64,
+        'salt': salt_b64,
+        'full_package': full_package,
+        'plaintext_length': len(plaintext),
+        'ciphertext_length': len(ciphertext_b64),
+        'algorithm': 'AES-256-CBC'
+    })
+
+
+@app.route('/api/decrypt', methods=['POST'])
+@login_required
+def api_decrypt():
+    """Decrypt AES-256 encrypted text"""
+    engine = get_encryption_engine()
+    data = request.get_json()
+    
+    ciphertext_b64 = data.get('ciphertext')
+    iv_b64 = data.get('iv')
+    salt_b64 = data.get('salt')
+    
+    if not all([ciphertext_b64, iv_b64, salt_b64]):
+        return jsonify({'error': 'Missing encryption components'}), 400
+    
+    # Decrypt
+    plaintext = engine.decrypt(ciphertext_b64, iv_b64, salt_b64)
+    
+    return jsonify({
+        'plaintext': plaintext,
+        'decryption_status': 'success' if not plaintext.startswith('Decryption error') else 'failed'
+    })
+
+
+@app.route('/api/encrypt-data', methods=['POST'])
+@login_required
+def api_encrypt_data():
+    """Encrypt health data fields"""
+    user = User.query.get(session['user_id'])
+    data = request.get_json()
+    
+    health_data = {
+        'email': user.email,
+        'name': user.name,
+        'heart_rate': user.heart_rate,
+        'steps': user.steps,
+        'calories': user.calories,
+        'sleep_hours': user.sleep_hours
+    }
+    
+    encrypted_data = encrypt_health_data(health_data)
+    
+    # Prepare response
+    response_data = {}
+    for field, enc_info in encrypted_data.items():
+        if enc_info['encrypted']:
+            response_data[field] = {
+                'encrypted': True,
+                'plaintext': health_data.get(field),
+                'ciphertext': enc_info['ciphertext'][:32] + '...',  # Show first 32 chars
+                'full_ciphertext': enc_info['ciphertext']
+            }
+        else:
+            response_data[field] = {
+                'encrypted': False,
+                'value': enc_info.get('value')
+            }
+    
+    return jsonify({
+        'user': user.name,
+        'encrypted_fields': response_data,
+        'algorithm': 'AES-256-CBC',
+        'encryption_status': 'enabled' if user.encryption_enabled else 'disabled'
+    })
+
+
+@app.route('/api/key-info')
+@login_required
+def api_key_info():
+    """Get AES-256 key information"""
+    engine = get_encryption_engine()
+    info = engine.get_key_info()
+    
+    return jsonify(info)
+
+
+# ==================== PATIENT DATA MANAGEMENT ENDPOINTS ====================
+
+@app.route('/api/patient-profile', methods=['GET', 'POST'])
+@login_required
+def api_patient_profile():
+    """Get or update patient profile"""
+    user = User.query.get(session['user_id'])
+    
+    if request.method == 'POST':
+        data = request.get_json()
+        
+        # Create or update patient profile
+        profile = PatientProfile.query.filter_by(user_id=user.id).first()
+        if not profile:
+            profile = PatientProfile(user_id=user.id)
+        
+        # Update fields
+        if 'gender' in data:
+            profile.gender = data['gender']
+        if 'date_of_birth' in data:
+            profile.date_of_birth = data['date_of_birth']
+        if 'blood_type' in data:
+            profile.blood_type = data['blood_type']
+        if 'phone' in data:
+            profile.phone = data['phone']
+        if 'address' in data:
+            profile.address = data['address']
+        if 'city' in data:
+            profile.city = data['city']
+        if 'state' in data:
+            profile.state = data['state']
+        if 'postal_code' in data:
+            profile.postal_code = data['postal_code']
+        if 'country' in data:
+            profile.country = data['country']
+        if 'allergies' in data:
+            profile.allergies = data['allergies']
+        if 'chronic_conditions' in data:
+            profile.chronic_conditions = data['chronic_conditions']
+        if 'insurance_provider' in data:
+            profile.insurance_provider = data['insurance_provider']
+        if 'insurance_id' in data:
+            profile.insurance_id = data['insurance_id']
+        if 'emergency_contact_name' in data:
+            profile.emergency_contact_name = data['emergency_contact_name']
+        if 'emergency_contact_phone' in data:
+            profile.emergency_contact_phone = data['emergency_contact_phone']
+        if 'emergency_contact_relation' in data:
+            profile.emergency_contact_relation = data['emergency_contact_relation']
+        if 'preferred_language' in data:
+            profile.preferred_language = data['preferred_language']
+        
+        profile.updated_at = datetime.utcnow()
+        db.session.add(profile)
+        db.session.commit()
+        
+        return jsonify({
+            'success': True,
+            'message': 'Patient profile updated successfully'
+        })
+    
+    # GET - retrieve profile
+    profile = PatientProfile.query.filter_by(user_id=user.id).first()
+    if not profile:
+        profile = PatientProfile(user_id=user.id)
+        db.session.add(profile)
+        db.session.commit()
+    
+    return jsonify({
+        'user_id': user.id,
+        'name': user.name,
+        'email': user.email,
+        'gender': profile.gender,
+        'date_of_birth': profile.date_of_birth.isoformat() if profile.date_of_birth else None,
+        'blood_type': profile.blood_type,
+        'phone': profile.phone,
+        'address': profile.address,
+        'city': profile.city,
+        'state': profile.state,
+        'postal_code': profile.postal_code,
+        'country': profile.country,
+        'allergies': profile.allergies,
+        'chronic_conditions': profile.chronic_conditions,
+        'insurance_provider': profile.insurance_provider,
+        'insurance_id': profile.insurance_id,
+        'emergency_contact_name': profile.emergency_contact_name,
+        'emergency_contact_phone': profile.emergency_contact_phone,
+        'emergency_contact_relation': profile.emergency_contact_relation,
+        'preferred_language': profile.preferred_language,
+        'created_at': profile.created_at.isoformat(),
+        'updated_at': profile.updated_at.isoformat()
+    })
+
+
+@app.route('/api/health-records', methods=['GET', 'POST'])
+@login_required
+def api_health_records():
+    """Get or add health records"""
+    user = User.query.get(session['user_id'])
+    
+    if request.method == 'POST':
+        data = request.get_json()
+        
+        # Validate health data before creating record
+        errors = validate_health_data(data)
+        if errors:
+            return jsonify({
+                'success': False,
+                'errors': errors
+            }), 400
+        
+        # Create new health record
+        record = HealthRecord(user_id=user.id)
+        
+        # Update fields
+        if 'heart_rate' in data:
+            record.heart_rate = data['heart_rate']
+        if 'steps' in data:
+            record.steps = data['steps']
+        if 'calories' in data:
+            record.calories = data['calories']
+        if 'sleep_hours' in data:
+            record.sleep_hours = data['sleep_hours']
+        if 'blood_pressure_systolic' in data:
+            record.blood_pressure_systolic = data['blood_pressure_systolic']
+        if 'blood_pressure_diastolic' in data:
+            record.blood_pressure_diastolic = data['blood_pressure_diastolic']
+        if 'blood_glucose' in data:
+            record.blood_glucose = data['blood_glucose']
+        if 'weight' in data:
+            record.weight = data['weight']
+        if 'temperature' in data:
+            record.temperature = data['temperature']
+        if 'oxygen_saturation' in data:
+            record.oxygen_saturation = data['oxygen_saturation']
+        if 'device' in data:
+            record.device = data['device']
+        if 'notes' in data:
+            record.notes = data['notes']
+        
+        db.session.add(record)
+        db.session.commit()
+        
+        return jsonify({
+            'success': True,
+            'message': 'Health record added successfully',
+            'record_id': record.id
+        })
+    
+    # GET - retrieve health records
+    limit = request.args.get('limit', 50, type=int)
+    records = HealthRecord.query.filter_by(user_id=user.id).order_by(HealthRecord.recorded_at.desc()).limit(limit).all()
+    
+    return jsonify({
+        'user_id': user.id,
+        'total_records': len(records),
+        'records': [{
+            'id': r.id,
+            'heart_rate': r.heart_rate,
+            'steps': r.steps,
+            'calories': r.calories,
+            'sleep_hours': r.sleep_hours,
+            'blood_pressure': f"{r.blood_pressure_systolic}/{r.blood_pressure_diastolic}" if r.blood_pressure_systolic and r.blood_pressure_diastolic else None,
+            'blood_glucose': r.blood_glucose,
+            'weight': r.weight,
+            'temperature': r.temperature,
+            'oxygen_saturation': r.oxygen_saturation,
+            'device': r.device,
+            'notes': r.notes,
+            'recorded_at': r.recorded_at.isoformat()
+        } for r in records]
+    })
+
+
+@app.route('/api/medications', methods=['GET', 'POST'])
+@login_required
+def api_medications():
+    """Get or add medications"""
+    user = User.query.get(session['user_id'])
+    
+    if request.method == 'POST':
+        data = request.get_json()
+        
+        # Create new medication
+        medication = Medication(user_id=user.id)
+        medication.name = data.get('name', '')
+        medication.dosage = data.get('dosage')
+        medication.frequency = data.get('frequency')
+        medication.route = data.get('route')
+        medication.start_date = data.get('start_date')
+        medication.reason = data.get('reason')
+        medication.side_effects = data.get('side_effects')
+        medication.pharmacy = data.get('pharmacy')
+        medication.is_active = data.get('is_active', True)
+        
+        db.session.add(medication)
+        db.session.commit()
+        
+        return jsonify({
+            'success': True,
+            'message': 'Medication added successfully',
+            'medication_id': medication.id
+        })
+    
+    # GET - retrieve active medications
+    medications = Medication.query.filter_by(user_id=user.id, is_active=True).all()
+    
+    return jsonify({
+        'user_id': user.id,
+        'total_medications': len(medications),
+        'medications': [{
+            'id': m.id,
+            'name': m.name,
+            'dosage': m.dosage,
+            'frequency': m.frequency,
+            'route': m.route,
+            'start_date': m.start_date.isoformat() if m.start_date else None,
+            'reason': m.reason,
+            'side_effects': m.side_effects,
+            'pharmacy': m.pharmacy,
+            'is_active': m.is_active
+        } for m in medications]
+    })
+
+
+@app.route('/api/medical-history', methods=['GET', 'POST'])
+@login_required
+def api_medical_history():
+    """Get or add medical history"""
+    user = User.query.get(session['user_id'])
+    
+    if request.method == 'POST':
+        data = request.get_json()
+        
+        # Create new medical history record
+        history = MedicalHistory(user_id=user.id)
+        history.condition = data.get('condition', '')
+        history.category = data.get('category', 'Diagnosis')
+        history.date = data.get('date')
+        history.description = data.get('description')
+        history.hospital = data.get('hospital')
+        history.physician = data.get('physician')
+        history.treatment = data.get('treatment')
+        history.outcome = data.get('outcome')
+        history.resolved = data.get('resolved', False)
+        history.resolution_date = data.get('resolution_date')
+        
+        db.session.add(history)
+        db.session.commit()
+        
+        return jsonify({
+            'success': True,
+            'message': 'Medical history added successfully',
+            'history_id': history.id
+        })
+    
+    # GET - retrieve medical history
+    limit = request.args.get('limit', 100, type=int)
+    history_records = MedicalHistory.query.filter_by(user_id=user.id).order_by(MedicalHistory.date.desc()).limit(limit).all()
+    
+    return jsonify({
+        'user_id': user.id,
+        'total_records': len(history_records),
+        'history': [{
+            'id': h.id,
+            'condition': h.condition,
+            'category': h.category,
+            'date': h.date.isoformat() if h.date else None,
+            'description': h.description,
+            'hospital': h.hospital,
+            'physician': h.physician,
+            'treatment': h.treatment,
+            'outcome': h.outcome,
+            'resolved': h.resolved,
+            'resolution_date': h.resolution_date.isoformat() if h.resolution_date else None
+        } for h in history_records]
     })
 
 

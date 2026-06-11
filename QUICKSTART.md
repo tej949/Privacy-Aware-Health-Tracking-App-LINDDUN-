@@ -66,8 +66,8 @@ Navigate to: `http://localhost:5000`
 3. Observe data sensitivity levels
 4. Review security boundaries
 
-### 4. Check GDPR Compliance
-1. Go to "GDPR Compliance"
+### 4. Check DPDP Act 2023 Compliance
+1. Go to "DPDP Act 2023 Compliance"
 2. See each principle's score
 3. Enable mitigations to improve scores
 4. Track overall compliance percentage
@@ -96,7 +96,7 @@ Navigate to: `http://localhost:5000`
 
 ### Threat Matrix
 - **Comprehensive Mapping**: Every threat to every component
-- **GDPR Principles**: Show related compliance rules
+- **DPDP Act 2023 Principles**: Show related compliance rules for Indian data protection
 - **Mitigation Status**: See what's active
 
 ### DFD Diagram
@@ -125,9 +125,9 @@ Navigate to: `http://localhost:5000`
 | **Detectability** | Can data existence be detected? |
 | **Disclosure** | Can unauthorized parties access data? |
 | **Unawareness** | Is user unaware of collection? |
-| **Non-Compliance** | Violates GDPR/privacy rules? |
+| **Non-Compliance** | Violates DPDP Act 2023/privacy rules? |
 
-### GDPR Compliance
+### DPDP Act 2023 Compliance
 - **Transparency**: User informed (0-100%)
 - **Data Minimization**: Only necessary data (0-100%)
 - **Purpose Limitation**: Data used only for stated purpose (0-100%)
@@ -164,7 +164,7 @@ Damage: -47%
 Key insight: Your backup system must prevent this!
 ```
 
-### Scenario 3: GDPR Audit
+### Scenario 3: DPDP Act 2023 Audit
 ```
 Your current scores:
 - Transparency: 45% ❌
@@ -209,7 +209,7 @@ Check browser console for errors (F12)
 - ✅ Privacy Score > 60%?
 - ✅ Disclosure Risk < 40?
 - ✅ All mitigations enabled?
-- ✅ GDPR Compliance > 70%?
+- ✅ DPDP Act 2023 Compliance > 70%?
 - ✅ No critical threats?
 
 ### Security Baseline
@@ -242,12 +242,12 @@ Each component shows:
 - What threats affect it
 - What data it handles
 - How to mitigate risks
-- Related GDPR principles
+- Related DPDP Act 2023 principles
 
 ### Privacy Engineering
 This platform teaches:
 - LINDDUN threat modeling
-- GDPR compliance
+- DPDP Act 2023 compliance
 - Privacy enhancing technologies
 - Real attack impacts
 - Risk quantification
@@ -270,7 +270,7 @@ This platform teaches:
 1. **Real-time Learning**: Toggle mitigations and watch scores change
 2. **Attack Education**: Run each attack to understand real impacts
 3. **Audit Trail**: Check activity logs for security events
-4. **Compliance**: Track GDPR principles for regulatory proof
+4. **Compliance**: Track DPDP Act 2023 principles for regulatory proof (India)
 5. **Reporting**: Generate PDF reports for board meetings
 
 ---
@@ -284,7 +284,7 @@ This platform teaches:
 | Threats | `/threats` | LINDDUN threat analysis |
 | Matrix | `/threat_matrix` | Comprehensive threat mapping |
 | Attack Sim | `/attack` | Attack scenario simulation |
-| GDPR | `/gdpr` | Compliance tracking |
+| DPDP ACT 2023 | `/dpdp` | Compliance tracking (India) |
 | Report | `/privacy_report` | PDF download |
 | Admin | `/admin` | User management |
 
